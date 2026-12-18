@@ -2,6 +2,9 @@
 venv
 __pycache__
 
+# Node
+node_modules/
+
 # Docs
 /public/
 /resources/_gen/
