@@ -133,10 +133,18 @@ class Turtle:
 
     def __init__(self):
         self._s = _State()
+        self._emit_cursor()
+
+    def _emit_cursor(self):
+        if self._s.filling:
+            return
+        _ts_emit({'op': 'cursor', 'x': self._s.x, 'y': self._s.y,
+                  'heading': self._s.heading, 'visible': self._s.visible})
 
     def _move_to(self, nx, ny):
         ox, oy = self._s.x, self._s.y
         self._s.x, self._s.y = nx, ny
+        emitted_path = False
         if self._s.down:
             if self._s.filling:
                 if not self._s.fill_subpaths:
@@ -153,7 +161,12 @@ class Turtle:
                     'color': self._s.color,
                     'width': self._s.pensize,
                     'closed': False,
+                    'heading': self._s.heading,
+                    'visible': self._s.visible,
                 })
+                emitted_path = True
+        if not emitted_path:
+            self._emit_cursor()
 
     def forward(self, d=100):
         _ts_check()
@@ -180,6 +193,7 @@ class Turtle:
         if not _is_number(a):
             raise TypeError('angle must be a number')
         self._s.heading = (self._s.heading + a) % 360.0
+        self._emit_cursor()
 
     lt = left
 
@@ -188,6 +202,7 @@ class Turtle:
         if not _is_number(a):
             raise TypeError('angle must be a number')
         self._s.heading = (self._s.heading - a) % 360.0
+        self._emit_cursor()
 
     rt = right
 
@@ -196,6 +211,7 @@ class Turtle:
         self._s.down = False
         if self._s.filling and self._s.fill_subpaths and self._s.fill_subpaths[-1]['points']:
             self._s.fill_subpaths.append({'points': [], 'circle_radius': None})
+        self._emit_cursor()
 
     penup = up
     pu = up
@@ -207,6 +223,7 @@ class Turtle:
             self.color(color)
         if self._s.filling:
             self._s.fill_subpaths.append({'points': [[self._s.x, self._s.y]], 'circle_radius': None})
+        self._emit_cursor()
 
     pendown = down
     pd = down
@@ -245,6 +262,7 @@ class Turtle:
         self._s.x = 0.0
         self._s.y = 0.0
         self._s.heading = 0.0
+        self._emit_cursor()
         if self._s.filling and self._s.down:
             self._s.fill_subpaths.append({'points': [[0.0, 0.0]], 'circle_radius': None})
 
@@ -308,12 +326,14 @@ class Turtle:
     def hideturtle(self):
         _ts_check()
         self._s.visible = False
+        self._emit_cursor()
 
     ht = hideturtle
 
     def showturtle(self):
         _ts_check()
         self._s.visible = True
+        self._emit_cursor()
 
     st = showturtle
 
@@ -345,6 +365,7 @@ class Turtle:
                     _ts_emit(op)
             self._s.filling = False
             self._s.fill_subpaths = []
+        self._emit_cursor()
 
     def circle(self, radius, extent=360, steps=None):
         _ts_check()
@@ -394,6 +415,7 @@ class Turtle:
                 'closed': False,
                 'circleRadius': radius,
             })
+        self._emit_cursor()
 
     def dot(self, size=None, color=None):
         _ts_check()
@@ -414,6 +436,7 @@ class Turtle:
             'size': sz,
             'color': col,
         })
+        self._emit_cursor()
 
     def write(self, arg, move=False, align='left', font=('Arial', 8, 'normal')):
         _ts_check()
@@ -426,6 +449,7 @@ class Turtle:
             'color': self._s.color,
             'size': float(size),
         })
+        self._emit_cursor()
 
     def position(self):
         return (self._s.x, self._s.y)

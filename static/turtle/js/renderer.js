@@ -7,6 +7,7 @@
     'use strict';
 
     const RATE = [0, 1, 2, 3, 5, 8, 13, 20, 32, 50, 80];
+    const TICK_DELAY = [0, 70, 55, 40, 28, 20, 14, 8, 4, 0, 0];
     const MAX_DRAWN_OPS = 3000;
     const MAX_PENDING_OPS = 6000;
     const DROP_PENDING_COUNT = 1000;
@@ -21,6 +22,7 @@
         let resetBg = '#ffffff';
         let currentBg = '#ffffff';
         let currentTitle = '';
+        let cursor = null;
 
         let viewW = 600;
         let viewH = 600;
@@ -33,6 +35,7 @@
         let pending = [];
         let drawnOps = [];
         let rafId = null;
+        let timerId = null;
         let drainWaiters = [];
 
         function computeTransform() {
@@ -76,9 +79,11 @@
                 ctx.fillStyle = op.fill;
                 ctx.fill();
             }
-            ctx.strokeStyle = op.color || '#000000';
-            ctx.lineWidth = Math.max(1, (op.width || 1) * scale);
-            ctx.stroke();
+            if (op.stroke !== false) {
+                ctx.strokeStyle = op.color || '#000000';
+                ctx.lineWidth = Math.max(1, (op.width || 1) * scale);
+                ctx.stroke();
+            }
         }
 
         function drawDot(op) {
@@ -100,9 +105,48 @@
             ctx.fillText(String(op.text != null ? op.text : ''), p.x, p.y);
         }
 
+        function drawCursor() {
+            if (!ctx || !cursor || !cursor.visible) return;
+            const p = toScreen(cursor.x, cursor.y);
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(-Number(cursor.heading || 0) * Math.PI / 180);
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            // The nib points east at heading zero, matching Python Turtle.
+            ctx.beginPath();
+            ctx.moveTo(23, 0);
+            ctx.lineTo(13, -6.5);
+            ctx.lineTo(-14, -6.5);
+            ctx.lineTo(-18, 0);
+            ctx.lineTo(-14, 6.5);
+            ctx.lineTo(13, 6.5);
+            ctx.closePath();
+            ctx.fillStyle = '#ef233c';
+            ctx.strokeStyle = '#111827';
+            ctx.lineWidth = 3;
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(23, 0);
+            ctx.lineTo(13, -6.5);
+            ctx.lineTo(13, 6.5);
+            ctx.closePath();
+            ctx.fillStyle = '#fbbf24';
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(-7, -5.5);
+            ctx.lineTo(8, -5.5);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.restore();
+        }
+
         function applyOp(op, record) {
             if (!op) return;
-            if (record) {
+            if (record && op.op !== 'cursor' && op.op !== 'pause') {
                 if (drawnOps.length >= MAX_DRAWN_OPS) {
                     drawnOps.shift();
                 }
@@ -110,6 +154,17 @@
             }
             switch (op.op) {
                 case 'poly':
+                case 'polySegment':
+                    drawPoly(op);
+                    cursor = {
+                        x: Number(op.penX),
+                        y: Number(op.penY),
+                        heading: Number(op.penHeading) || 0,
+                        visible: op.penVisible !== false,
+                    };
+                    if (record) redraw();
+                    break;
+                case 'polyFill':
                     drawPoly(op);
                     break;
                 case 'dot':
@@ -124,6 +179,15 @@
                     break;
                 case 'title':
                     currentTitle = op.text != null ? String(op.text) : '';
+                    break;
+                case 'cursor':
+                    cursor = { x: Number(op.x) || 0, y: Number(op.y) || 0, heading: Number(op.heading) || 0, visible: op.visible !== false };
+                    if (record) redraw();
+                    else drawCursor();
+                    break;
+                case 'pause':
+                    if (cursor) cursor.visible = false;
+                    if (record) redraw();
                     break;
                 case 'reset':
                     if (op.world) world = op.world;
@@ -144,6 +208,7 @@
             for (let i = 0; i < drawnOps.length; i++) {
                 applyOp(drawnOps[i], false);
             }
+            drawCursor();
         }
 
         function fit() {
@@ -182,6 +247,18 @@
                 cancelAnimationFrame(rafId);
                 rafId = null;
             }
+            if (timerId !== null) {
+                clearTimeout(timerId);
+                timerId = null;
+            }
+        }
+
+        function scheduleTick(delay = TICK_DELAY[speed]) {
+            if (delay > 0) {
+                timerId = setTimeout(tick, delay);
+            } else {
+                rafId = requestAnimationFrame(tick);
+            }
         }
 
         function drainImmediate() {
@@ -199,6 +276,7 @@
 
         function tick() {
             rafId = null;
+            timerId = null;
             if (!pending.length) {
                 notifyDrained();
                 return;
@@ -208,12 +286,21 @@
                 return;
             }
             const count = RATE[speed] || 5;
-            const batch = pending.splice(0, count);
-            for (let i = 0; i < batch.length; i++) {
-                applyOp(batch[i], true);
+            let pause = 0;
+            for (let i = 0; i < count && pending.length; i++) {
+                const op = pending.shift();
+                applyOp(op, true);
+                if (op.op === 'polySegment') {
+                    pause = Math.max(16, TICK_DELAY[speed] || 16);
+                    break;
+                }
+                if (op.op === 'cursor' && op.visible !== false) {
+                    pause = Math.max(16, TICK_DELAY[speed] || 16);
+                    break;
+                }
             }
             if (pending.length > 0) {
-                rafId = requestAnimationFrame(tick);
+                scheduleTick(pause || undefined);
             } else {
                 notifyDrained();
             }
@@ -234,6 +321,7 @@
             resetBg = bgcolor || '#ffffff';
             currentBg = resetBg;
             currentTitle = '';
+            cursor = { x: 0, y: 0, heading: 0, visible: true };
             fit();
             const waiters = drainWaiters.splice(0);
             for (let i = 0; i < waiters.length; i++) {
@@ -253,15 +341,33 @@
         function push(ops) {
             if (!ops || !ops.length) return;
             for (let i = 0; i < ops.length; i++) {
-                pending.push(ops[i]);
+                const op = ops[i];
+                if (op && op.op === 'poly' && Array.isArray(op.points) && op.points.length > 1) {
+                    const points = op.points;
+                    const segmentCount = points.length - 1 + (op.closed ? 1 : 0);
+                    for (let j = 0; j < segmentCount; j++) {
+                        const from = points[j % points.length];
+                        const to = points[(j + 1) % points.length];
+                        const segmentHeading = Math.atan2(to[1] - from[1], to[0] - from[0]) * 180 / Math.PI;
+                        pending.push({
+                            op: 'polySegment', points: [from, to], color: op.color, width: op.width, closed: false,
+                            penX: to[0], penY: to[1],
+                            penHeading: op.circleRadius != null ? segmentHeading : (op.heading == null ? segmentHeading : op.heading),
+                            penVisible: op.visible,
+                        });
+                    }
+                    if (op.fill) pending.push({ ...op, op: 'polyFill', stroke: false });
+                } else {
+                    pending.push(op);
+                }
             }
             if (pending.length > MAX_PENDING_OPS) {
                 pending.splice(0, DROP_PENDING_COUNT);
             }
             if (speed === 0) {
                 drainImmediate();
-            } else if (rafId === null) {
-                rafId = requestAnimationFrame(tick);
+            } else if (rafId === null && timerId === null) {
+                scheduleTick();
             }
         }
 
@@ -285,7 +391,7 @@
             const parsed = Number(n);
             if (!Number.isFinite(parsed)) return;
             speed = Math.max(0, Math.min(10, Math.round(parsed)));
-            if (speed === 0 && (pending.length > 0 || rafId !== null)) {
+            if (speed === 0 && (pending.length > 0 || rafId !== null || timerId !== null)) {
                 drainImmediate();
             }
         }
@@ -304,7 +410,7 @@
         }
 
         function isDraining() {
-            return pending.length > 0 || rafId !== null;
+            return pending.length > 0 || rafId !== null || timerId !== null;
         }
 
         function whenDrained(timeoutMs = 5000) {

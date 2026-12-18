@@ -14,7 +14,7 @@ verification checks pass:
   `stopped: op-limit` and `ok` in about 1.2 seconds from Run to the worker's
   completion (fresh Pyodide load included). Canvas shows three green triangles,
   brown trunk, yellow star, six coloured baubles, and the three flashing lights.
-- **Instant mode (speed 0):** tree draws immediately and stops with
+- **Instant mode (slider 10):** tree draws immediately and stops with
   `stopped: op-limit` + `ok`; the frame is stable afterwards and shows all tree
   shape colours.
 - **Stop button:** stopping during pyodide/run load terminates the worker and
@@ -56,8 +56,9 @@ simple speed-slider animation and the fixed `-500..500` world rectangle.
 3. Paste `code/christmas-tree.py` into the editor to test the tree and its
    infinite flashing-lights loop.
 4. Adjust the speed slider:
-   - `0` = Instant draw
-   - `1-10` = Animated playback rates
+   - `0` = Slowest animated playback
+   - `1-9` = Increasing playback rates
+   - `10` = Instant draw
 5. Click **Stop** to terminate the worker and keep the current canvas frame.
    The next Run creates a fresh worker.
 
@@ -67,7 +68,7 @@ simple speed-slider animation and the fixed `-500..500` world rectangle.
    not clipped.
 2. **Tree:** Run `code/christmas-tree.py`; it should stop with
    `stopped: op-limit` and no error in ~1-3 seconds.
-3. **Instant mode:** Set slider to `0` and rerun the tree; it draws immediately,
+3. **Instant mode:** Set slider to `10` and rerun the tree; it draws immediately,
    stops quickly, and leaves the final frame.
 4. **Stop:** Set slider to `4`, run the tree, press Stop after a second; the
    canvas keeps the last frame and a new Run works.
@@ -83,7 +84,7 @@ simple speed-slider animation and the fixed `-500..500` world rectangle.
   `pyodide.FS.writeFile`, and `js._ts_post` streams batched drawing ops.
 - **Op limits:** 3000 emitted `poly`/`dot` ops per run; the shim raises
   `TurtleStopped('op-limit')`, which the worker treats as a successful stop.
-- **Time limits:** 3000 ms in instant mode (slider `0`), 60000 ms in animated
+- **Time limits:** 3000 ms in instant mode (slider `10`), 60000 ms in animated
   mode; the shim raises `TurtleStopped('limit')`.
 - **Coordinate system:** fixed Phase 0 world `xMin: -500, xMax: 500,
   yMin: -500, yMax: 500`; renderer uses a uniform scale with 4% padding and
