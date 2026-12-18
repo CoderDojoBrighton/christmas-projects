@@ -90,7 +90,7 @@ Run the site locally with `make docs` (or `hugo server`). For the GitHub Pages s
 
 ### Adding a tutorial step
 
-1. Add a step to `data/turtle/snowman.yaml` or `data/turtle/tree.yaml`, with `id`, `title`, `task`, cumulative `code`, new-line `ghost`, `hints`, `learn`, `concepts` and `explainOpen`.
+1. Add a step to `data/turtle/snowman.yaml` or `data/turtle/tree.yaml`, with `id`, `title`, `task`, cumulative `code`, new-line `ghost`, `hints`, `learn`, `concepts` and `explainOpen`. Each project also has a top-level `prelude` field: the import/window-setup code pre-filled into the editor at the first step. Window setup is not a tutorial step — the prelude is hidden from the step list, never ghost-typed and never checked off, so the first step starts straight at the drawing code.
 2. Add its `done` check to `static/turtle/js/tutorials/{project}-checks.js`.
 3. Add line explanations in `static/turtle/js/explain.js`.
 4. Add the prose section with `{{< turtle-step project="..." step="..." >}}`.

@@ -475,9 +475,23 @@
         ];
     }
 
+    function missing(code) {
+        // Returns the lines of code that lineInfo() cannot explain with a
+        // specific hint (i.e. lines falling through to the generic fallback).
+        const GENERIC = 'A line of Python that helps build and control the drawing.';
+        const UNEXPLAINED = 'A single value or variable name:';
+        return explain(code)
+            .filter((row) => {
+                const hint = String(row.hint || '');
+                return hint === GENERIC || hint.startsWith(UNEXPLAINED);
+            })
+            .map((row) => row.line);
+    }
+
     globalThis.TurtleExplain = {
         line: (raw) => publicLine(raw),
         explain,
+        missing,
         render,
         reference,
     };

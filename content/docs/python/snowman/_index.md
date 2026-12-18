@@ -20,7 +20,16 @@ Draw a snowman with Python turtle. Press **▶ Run** in the editor and follow th
 
 In the editor, use the Speed slider to change how fast the drawing plays. `t.speed(...)` is how you set it in normal Python. The final `turtle.done()` keeps the window open in normal Python; it does nothing in this browser editor.
 
-{{< turtle-step project="snowman" step="setup" >}}
+```python
+import turtle
+
+# Set the background to blue
+s = turtle.Screen()
+s.bgcolor("skyblue")
+
+# Create the turtle pen
+t = turtle.Pen()
+```
 
 ![Snowman drawing window](/christmas-projects/snowman/window.png)
 

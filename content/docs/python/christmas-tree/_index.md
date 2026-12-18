@@ -20,7 +20,12 @@ Draw a Christmas tree with Python turtle. Press **▶ Run** in the editor and fo
 
 In the editor, use the Speed slider to change how fast the drawing plays. `t.speed(...)` is how you set it in normal Python. The final `turtle.done()` keeps the window open in normal Python; it does nothing in this browser editor.
 
-{{< turtle-step project="tree" step="setup" >}}
+```python
+import turtle
+
+# Create the turtle pen
+t = turtle.Pen()
+```
 
 ![Tree drawing window](/christmas-projects/christmas-tree/window.png)
 

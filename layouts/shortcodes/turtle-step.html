@@ -9,9 +9,10 @@
 {{- end -}}
 {{- $data := index $turtleData $project -}}
 {{- if not $data -}}{{ errorf "turtle-step: unknown project %q" $project }}{{- end -}}
-{{- $step := false -}}
+{{- $step := dict -}}
 {{- range $data.steps -}}{{ if eq .id $stepId }}{{ $step = . }}{{ end }}{{- end -}}
 {{- if not $step -}}{{ errorf "turtle-step: unknown step %q in %q" $stepId $project }}{{- end -}}
+{{- if $step -}}
 {{- $code := cond (eq $show "full") $step.code $step.ghost -}}
 <div class="ts-prose-step" data-ts-project="{{ $project }}" data-ts-step="{{ $stepId }}">
   <div class="ts-prose-step-head">
@@ -20,3 +21,4 @@
   </div>
   {{ highlight (trim $code "\n") "python" "linenos=false" }}
 </div>
+{{- end -}}

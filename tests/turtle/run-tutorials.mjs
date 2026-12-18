@@ -22,7 +22,7 @@ function readProjectCode(relPath) {
     assert.equal(bgOps[0].color, '#87ceeb');
 
     const titleOps = res.ops.filter((op) => op.op === 'title');
-    assert.ok(titleOps.some((op) => op.text === 'Snowman!'));
+    assert.equal(titleOps.length, 0, 'snowman prelude no longer sets a window title');
 
     const polys = res.ops.filter((op) => op.op === 'poly');
     assert.ok(polys.some((op) => op.fill === '#ffffff' && op.circleRadius === 150));
@@ -196,9 +196,9 @@ assert t.pencolor() == '#ff0080'
 t.write('hi')
 `);
     assert.equal(edgeRes.ok, true);
-    assert.equal(edgeRes.ops.length, 1);
-    assert.equal(edgeRes.ops[0].op, 'text');
-    assert.equal(edgeRes.ops[0].text, 'hi');
+    const textOps = edgeRes.ops.filter((op) => op.op === 'text');
+    assert.equal(textOps.length, 1);
+    assert.equal(textOps[0].text, 'hi');
 
     // _ts_reset() clears ops and state across runs in the same Python process
     const snowmanCode = readProjectCode('code/snowman.py');

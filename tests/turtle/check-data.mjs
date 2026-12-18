@@ -13,6 +13,12 @@ for (const file of ['snowman','tree']) {
   assert.equal(data.id,file,`${file}: id must match filename`);
   const canonical=file==='tree'?'christmas-tree.py':'snowman.py';
   assert.equal(data.filename,canonical,`${file}: filename must match project`);
+  assert.ok(typeof data.prelude==='string'&&data.prelude.trim(),`${file}: missing prelude`);
+  assert.ok(!data.steps.some(s=>s.id==='setup'),`${file}: setup step must be removed`);
+  for (const step of data.steps) {
+    assert.ok(step.code.startsWith(data.prelude),`${file}/${step.id}: code must start with the prelude`);
+    assert.ok(!step.ghost.includes('import turtle'),`${file}/${step.id}: ghost code must not include the prelude`);
+  }
   assert.ok(data.id&&data.title&&data.filename,`${file}: missing metadata`);
   assert.ok(data.world.xMin<data.world.xMax&&data.world.yMin<data.world.yMax,`${file}: invalid world`);
   assert.ok(Array.isArray(data.steps)&&data.steps.length,`${file}: no steps`);
