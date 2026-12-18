@@ -1,0 +1,11 @@
+{
+  "name": "christmas-turtle-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node run-tutorials.mjs"
+  },
+  "dependencies": {
+    "pyodide": "0.26.4"
+  }
+}

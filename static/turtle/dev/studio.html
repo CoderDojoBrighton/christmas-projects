@@ -14,42 +14,64 @@
             font-family: system-ui, -apple-system, sans-serif;
         }
         .container {
-            max-width: min(80vmin, 900px);
+            max-width: min(92vw, 1080px);
             margin: 0 auto;
         }
         h1 { text-align: center; margin-bottom: 1rem; }
         .main {
             display: grid;
             gap: 15px;
-            grid-template-columns: 1fr 300px;
+            grid-template-columns: 1fr 340px;
         }
-        @media (max-width: 600px) {
+        @media (max-width: 720px) {
             .main { grid-template-columns: 1fr; }
         }
         #ts-canvas {
             display: block;
-            width: min(80vmin, 720px);
-            height: min(80vmin, 720px);
-            margin: 0 auto;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            max-height: 75vh;
             background: #111;
             border: 2px solid #555;
         }
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            background: #222;
+            padding: 8px 10px;
+            border-radius: 6px;
+        }
+        select {
+            background: #111;
+            color: #eee;
+            border: 1px solid #444;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
         #ts-code {
             width: 100%;
-            height: 40vh;
+            flex: 1;
+            min-height: 320px;
             font-family: monospace;
             font-size: 13px;
             padding: 10px;
-            background: #1a1a1a;
+            background: #111;
             color: #eee;
             border: 1px solid #333;
             resize: vertical;
         }
         .controls {
+            grid-column: 1 / -1;
             display: flex;
-            gap: 8px;
+            flex-wrap: wrap;
+            gap: 10px;
             align-items: center;
-            justify-content: center;
             padding: 10px;
             background: #222;
             border-radius: 8px;
@@ -65,13 +87,18 @@
         #ts-run { background: #22c55e; color: white; }
         #ts-stop { background: #ef4444; color: white; }
         button:disabled { opacity: 0.5; cursor: default; }
+        #ts-status {
+            font-family: monospace;
+            font-size: 13px;
+            color: #cbd5e1;
+        }
         .speed-container {
             display: flex;
             align-items: center;
             gap: 8px;
             margin-left: auto;
         }
-        #ts-speed { width: 120px; }
+        #ts-speed { width: 140px; }
         #ts-console {
             grid-column: 1 / -1;
             background: #0a0a0a;
@@ -80,29 +107,44 @@
             font-size: 13px;
             padding: 10px;
             border: 1px solid #333;
-            min-height: 100px;
+            min-height: 110px;
+            max-height: 220px;
             white-space: pre-wrap;
             overflow-y: auto;
+            margin: 0;
         }
     </style>
+    <script defer src="../js/worker.js"></script>
+    <script defer src="../js/renderer.js"></script>
+    <script defer src="../js/runner.js"></script>
 </head>
 <body>
     <div class="container">
         <h1>Turtle Studio - Dev Harness</h1>
 
         <div class="main">
-            <canvas id="ts-canvas" width="1000" height="1000"></canvas>
+            <canvas id="ts-canvas"></canvas>
 
-            <textarea id="ts-code" placeholder="Your turtle code here..."></textarea>
+            <div class="sidebar">
+                <div class="toolbar">
+                    <label for="ts-project">Project:</label>
+                    <select id="ts-project">
+                        <option value="snowman">snowman.py</option>
+                        <option value="tree">christmas-tree.py</option>
+                    </select>
+                </div>
+                <textarea id="ts-code" placeholder="Your turtle code here..."></textarea>
+            </div>
 
             <div class="controls">
                 <button id="ts-run">▶ Run</button>
                 <button id="ts-stop">■ Stop</button>
+                <span id="ts-status">state: idle</span>
 
                 <div class="speed-container">
                     <span>Speed:</span>
-                    <input id="ts-speed" type="range" min="0" max="10" value="4">
-                    <output id="ts-speed-label">4x</output>
+                    <input id="ts-speed" type="range" min="0" max="10" step="1" value="4">
+                    <output id="ts-speed-label">4 (Animated)</output>
                 </div>
             </div>
 
@@ -110,288 +152,154 @@
         </div>
     </div>
 
-    <!-- Worker source: built into a Blob worker below (Phase 0 spike pattern). -->
-    <script id="ts-worker" type="text/plain">
-const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const WORLDS = {
+                snowman: { xMin: -450, xMax: 450, yMin: -600, yMax: 300 },
+                tree: { xMin: -300, xMax: 300, yMin: -200, yMax: 300 },
+            };
+            const CODE_PATHS = {
+                snowman: '/code/snowman.py',
+                tree: '/code/christmas-tree.py',
+            };
 
-let pyodide = null;
-let currentRunId = null;
-let runOps = [];
+            const consoleEl = document.getElementById('ts-console');
+            const runBtn = document.getElementById('ts-run');
+            const stopBtn = document.getElementById('ts-stop');
+            const statusEl = document.getElementById('ts-status');
+            const speedSlider = document.getElementById('ts-speed');
+            const speedLabel = document.getElementById('ts-speed-label');
+            const projectSel = document.getElementById('ts-project');
+            const codeEl = document.getElementById('ts-code');
 
-self.onmessage = async ({ data: message }) => {
-    if (message.t === 'init') {
-        try {
-            importScripts(PYODIDE_URL + 'pyodide.js');
-            pyodide = await loadPyodide({
-                indexURL: PYODIDE_URL,
-                stdout: (s) => self.postMessage({ t: 'out', s }),
-                stderr: (s) => self.postMessage({ t: 'out', s, err: true }),
+            const renderer = window.TurtleRenderer.create(document.getElementById('ts-canvas'));
+            let runner = null;
+            let currentProject = 'snowman';
+
+            function log(msg) {
+                consoleEl.textContent += msg + '\n';
+                consoleEl.scrollTop = consoleEl.scrollHeight;
+            }
+
+            function speedText(n) {
+                return n === 0 ? '0 (Instant)' : `${n} (Animated)`;
+            }
+
+            function updateStatus(state, reason) {
+                statusEl.textContent = reason
+                    ? `state: ${state} (${reason})`
+                    : `state: ${state}`;
+                runBtn.disabled = state === 'running';
+                stopBtn.disabled = state !== 'running';
+            }
+
+            function currentWorld() {
+                return WORLDS[projectSel.value] || WORLDS.snowman;
+            }
+
+            function loadProject(name) {
+                currentProject = name;
+                renderer.reset(currentWorld(), '#ffffff');
+                fetch(CODE_PATHS[name])
+                    .then((r) => {
+                        if (!r.ok) throw new Error(`${CODE_PATHS[name]} HTTP ${r.status}`);
+                        return r.text();
+                    })
+                    .then((code) => {
+                        codeEl.value = code;
+                        log(`Loaded ${CODE_PATHS[name]}.`);
+                    })
+                    .catch((err) => {
+                        log('Load error: ' + err.message);
+                    });
+            }
+
+            speedSlider.addEventListener('input', () => {
+                const n = parseInt(speedSlider.value, 10);
+                renderer.setSpeed(n);
+                speedLabel.textContent = speedText(n);
             });
-            pyodide.FS.writeFile('/home/pyodide/turtle.py', message.turtlePy);
-            pyodide.runPython(
-                "import sys; sys.path.insert(0, '/home/pyodide');" +
-                "import importlib; importlib.invalidate_caches()"
-            );
-            globalThis._ts_post = (s) => {
-                let ops;
-                try {
-                    ops = JSON.parse(s).ops || [];
-                } catch (err) {
+            renderer.setSpeed(parseInt(speedSlider.value, 10));
+
+            projectSel.addEventListener('change', () => {
+                if (runner && runner.isRunning()) {
+                    runner.stop();
+                    renderer.stop();
+                }
+                loadProject(projectSel.value);
+            });
+
+            runBtn.addEventListener('click', () => {
+                if (!runner) {
+                    log('turtle.py is not loaded yet.');
                     return;
                 }
-                runOps.push(...ops);
-                self.postMessage({ t: 'turtle', id: currentRunId, ops });
-            };
-            self.postMessage({ t: 'ready', version: pyodide.version });
-        } catch (err) {
-            self.postMessage({ t: 'error', msg: String(err) });
-        }
-        return;
-    }
-
-    if (message.t === 'run') {
-        currentRunId = message.id;
-        runOps = [];
-        const maxOps = Number(message.limits?.maxOps ?? 3000);
-        const maxMs = Number(message.limits?.maxMs ?? 0);
-
-        try {
-            if (!pyodide) throw new Error('Pyodide is not ready');
-            pyodide.runPython(
-                `import turtle; turtle._ts_reset();` +
-                `turtle._ts_max_ops = ${maxOps}; turtle._ts_limit_ms = ${maxMs}`
-            );
-            pyodide.globals.set('_ts_student_code', message.code);
-            const rawResult = pyodide.runPython(`
-import io, contextlib, json
-import turtle
-
-_buf = io.StringIO()
-_error = None
-_line = None
-
-try:
-    with contextlib.redirect_stdout(_buf):
-        _code = compile(_ts_student_code, 'drawing.py', 'exec')
-        exec(_code, {'__name__': '__main__'})
-except BaseException as exc:
-    _error = exc
-    _tb = exc.__traceback__
-    while _tb is not None:
-        if _tb.tb_frame.f_code.co_filename == 'drawing.py':
-            _line = _tb.tb_lineno
-        _tb = _tb.tb_next
-    if _line is None:
-        _line = getattr(_error, 'lineno', None)
-
-turtle._ts_flush()
-
-_is_stopped = _error is not None and type(_error).__name__ == 'TurtleStopped'
-_result = {
-    'ok': _error is None or _is_stopped,
-    'error': None if (_error is None or _is_stopped) else {
-        'type': type(_error).__name__,
-        'msg': str(_error),
-        'line': _line,
-    },
-    'stdout': _buf.getvalue(),
-    'turtleStopped': str(_error) if _is_stopped else None,
-}
-json.dumps(_result)
-`);
-            const result = JSON.parse(rawResult);
-            self.postMessage({
-                t: 'done',
-                id: currentRunId,
-                ok: result.ok,
-                error: result.error,
-                stdout: result.stdout,
-                ops: runOps.slice(),
-                turtleStopped: result.turtleStopped,
-            });
-        } catch (err) {
-            self.postMessage({
-                t: 'done',
-                id: currentRunId,
-                ok: false,
-                error: { type: 'WorkerError', msg: String(err), line: null },
-                stdout: '',
-                ops: runOps.slice(),
-                turtleStopped: null,
-            });
-        }
-        currentRunId = null;
-    }
-};
-    </script>
-
-    <!-- Renderer (defines window.TurtleRenderer singleton) -->
-    <script src="../js/renderer.js"></script>
-
-    <!-- Page logic: fetch shim, create Blob worker, run and render -->
-    <script>
-        const WORKER_URL = URL.createObjectURL(new Blob(
-            [document.getElementById('ts-worker').textContent],
-            { type: 'application/javascript' }
-        ));
-        const WORLD = { xMin: -500, xMax: 500, yMin: -500, yMax: 500 };
-
-        let worker = null;
-        let turtlePy = null;
-        let running = false;
-        let runId = 0;
-
-        const consoleEl = document.getElementById('ts-console');
-        const runBtn = document.getElementById('ts-run');
-        const stopBtn = document.getElementById('ts-stop');
-        const speedSlider = document.getElementById('ts-speed');
-        const speedLabel = document.getElementById('ts-speed-label');
-        const codeEl = document.getElementById('ts-code');
-
-        const renderer = window.TurtleRenderer;
-        renderer.init(document.getElementById('ts-canvas'));
-
-        function log(msg) {
-            consoleEl.textContent += msg + '\n';
-            consoleEl.scrollTop = consoleEl.scrollHeight;
-        }
-
-        function speedText(n) {
-            return n === 0 ? 'Instant' : n + 'x';
-        }
-
-        function setRunning(state) {
-            running = state;
-            runBtn.disabled = state;
-            stopBtn.disabled = false;
-        }
-
-        function startRun() {
-            if (running) return;
-            const code = codeEl.value;
-            if (!code.trim()) {
-                log('No code to run.');
-                return;
-            }
-            if (!turtlePy) {
-                log('turtle.py is not loaded yet; reload the page.');
-                return;
-            }
-
-            if (worker) {
-                worker.terminate();
-                worker = null;
-            }
-            const speed = parseInt(speedSlider.value, 10);
-            const limits = { maxOps: 3000, maxMs: speed === 0 ? 3000 : 60000 };
-            renderer.clear(WORLD, '#ffffff');
-            consoleEl.textContent = '';
-            setRunning(true);
-
-            const myRunId = ++runId;
-            let w;
-            try {
-                w = new Worker(WORKER_URL);
-            } catch (err) {
-                setRunning(false);
-                log('worker error: ' + (err.message || String(err)));
-                return;
-            }
-            worker = w;
-
-            w.onerror = (e) => {
-                if (myRunId !== runId) return;
-                log('worker error: ' + (e.message || 'failed to load'));
-                try { w.terminate(); } catch (_err) { /* ignore */ }
-                if (worker === w) worker = null;
-                setRunning(false);
-            };
-
-            w.onmessage = ({ data }) => {
-                if (myRunId !== runId) return;
-                switch (data.t) {
-                    case 'ready':
-                        log('Pyodide ' + data.version + ' ready.');
-                        w.postMessage({ t: 'run', id: myRunId, code, limits });
-                        break;
-                    case 'out':
-                        if (data.s) log((data.err ? '[stderr] ' : '') + data.s);
-                        break;
-                    case 'turtle':
-                        renderer.push(data.ops);
-                        break;
-                    case 'done':
-                        if (data.id !== myRunId) return;
-                        if (data.stdout) log(data.stdout.replace(/\n$/, ''));
-                        if (data.turtleStopped) log('stopped: ' + data.turtleStopped);
-                        if (data.error) {
-                            const err = data.error;
-                            const line = err.line ? ' (line ' + err.line + ')' : '';
-                            log('error: ' + err.type + ': ' + err.msg + line);
-                        } else {
-                            log('ok');
-                        }
-                        setRunning(false);
-                        if (worker === w) worker = null;
-                        w.terminate();
-                        break;
-                    case 'error':
-                        log('worker error: ' + data.msg);
-                        setRunning(false);
-                        if (worker === w) worker = null;
-                        w.terminate();
-                        break;
+                const code = codeEl.value;
+                if (!code.trim()) {
+                    log('No code to run.');
+                    return;
                 }
-            };
+                const speed = parseInt(speedSlider.value, 10);
+                const limits = {
+                    maxOps: 3000,
+                    maxMs: speed === 0 ? 3000 : 60000,
+                };
+                consoleEl.textContent = '';
+                renderer.reset(currentWorld(), '#ffffff');
+                runner.run({ code, limits });
+            });
 
-            w.postMessage({ t: 'init', turtlePy: turtlePy });
-        }
+            stopBtn.addEventListener('click', () => {
+                if (!runner) return;
+                runner.stop();
+                renderer.stop();
+                log('stopped by user');
+            });
 
-        function stop() {
-            runId++;
-            if (worker) {
-                worker.terminate();
-                worker = null;
-            }
-            renderer.stop();
-            const wasRunning = running;
-            setRunning(false);
-            log(wasRunning ? 'stopped by user' : 'stopped');
-        }
+            updateStatus('idle', null);
+            renderer.reset(WORLDS[currentProject], '#ffffff');
 
-        speedSlider.addEventListener('input', () => {
-            const n = parseInt(speedSlider.value, 10);
-            renderer.setSpeed(n);
-            speedLabel.textContent = speedText(n);
+            fetch('../py/turtle.py')
+                .then((r) => {
+                    if (!r.ok) throw new Error('turtle.py HTTP ' + r.status);
+                    return r.text();
+                })
+                .then((turtlePy) => {
+                    runner = window.TurtleRunner.create({
+                        turtlePy,
+                        awaitDrain: () => renderer.whenDrained(5000),
+                        onState(state) {
+                            updateStatus(state, runner ? runner.stopReason : null);
+                        },
+                        onTurtle(_id, ops) {
+                            renderer.push(ops);
+                        },
+                        onOut(text, isErr) {
+                            if (text) log((isErr ? '[stderr] ' : '') + text.replace(/\n$/, ''));
+                        },
+                        onDone(result) {
+                            updateStatus('finished', result.stopReason);
+                            if (result.stopReason) {
+                                log(`finished (stopped: ${result.stopReason})`);
+                            } else if (result.error) {
+                                const err = result.error;
+                                const line = err.line != null ? ` (line ${err.line})` : '';
+                                log(`error: ${err.type}: ${err.msg}${line}`);
+                            } else {
+                                log('finished (ok)');
+                            }
+                        },
+                        onFatal(msg) {
+                            updateStatus(runner ? runner.getState() : 'idle', 'fatal');
+                            log('fatal: ' + msg);
+                        },
+                    });
+                    loadProject(currentProject);
+                })
+                .catch((err) => {
+                    log('Load error: ' + err.message);
+                });
         });
-        renderer.setSpeed(parseInt(speedSlider.value, 10));
-
-        runBtn.addEventListener('click', startRun);
-        stopBtn.addEventListener('click', stop);
-
-        fetch('../py/turtle.py')
-            .then((r) => {
-                if (!r.ok) throw new Error('turtle.py HTTP ' + r.status);
-                return r.text();
-            })
-            .then((text) => {
-                turtlePy = text;
-                return fetch('/code/snowman.py');
-            })
-            .then((r) => {
-                if (!r.ok) throw new Error('snowman.py HTTP ' + r.status);
-                return r.text();
-            })
-            .then((code) => {
-                codeEl.value = code;
-                log('Loaded turtle.py and code/snowman.py. Press Run.');
-            })
-            .catch((err) => {
-                log('Load error: ' + err.message);
-                if (!codeEl.value) {
-                    codeEl.value = 'import turtle\n\n# Paste your turtle code here and press Run.\n';
-                }
-            });
     </script>
 </body>
 </html>
