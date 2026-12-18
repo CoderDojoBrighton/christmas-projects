@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const COLORS = { black:'#000000', white:'#ffffff', red:'#ff0000', green:'#008000', lime:'#00ff00', blue:'#0000ff', yellow:'#ffff00', orange:'#ffa500', brown:'#a52a2a', chocolate:'#d2691e', gray:'#808080', grey:'#808080', purple:'#800080', pink:'#ffc0cb', cyan:'#00ffff', magenta:'#ff00ff', gold:'#ffd700' };
+  const COLORS = { black:'#000000', white:'#ffffff', red:'#ff0000', green:'#00ff00', lime:'#00ff00', blue:'#0000ff', yellow:'#ffff00', orange:'#ffa500', brown:'#a52a2a', chocolate:'#d2691e', gray:'#808080', grey:'#808080', purple:'#800080', pink:'#ffc0cb', cyan:'#00ffff', magenta:'#ff00ff', gold:'#ffd700' };
   function colour(value) { let c = String(value == null ? '' : value).trim().toLowerCase(); if (COLORS[c]) return COLORS[c]; if (/^#[\da-f]{3}$/i.test(c)) c = '#' + [...c.slice(1)].map(x => x+x).join(''); return c; }
   const ops = (e, kind) => (e && Array.isArray(e.turtleOps) ? e.turtleOps : []).filter(op => op && (!kind || op.op === kind));
   const polys = e => ops(e, 'poly');

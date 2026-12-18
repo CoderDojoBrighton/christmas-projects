@@ -10,6 +10,9 @@ globalThis.window=globalThis;
 await import('../../static/turtle/js/explain.js');
 for (const file of ['snowman','tree']) {
   const data=parseYaml(fs.readFileSync(path.join(root,`data/turtle/${file}.yaml`),'utf8'));
+  assert.equal(data.id,file,`${file}: id must match filename`);
+  const canonical=file==='tree'?'christmas-tree.py':'snowman.py';
+  assert.equal(data.filename,canonical,`${file}: filename must match project`);
   assert.ok(data.id&&data.title&&data.filename,`${file}: missing metadata`);
   assert.ok(data.world.xMin<data.world.xMax&&data.world.yMin<data.world.yMax,`${file}: invalid world`);
   assert.ok(Array.isArray(data.steps)&&data.steps.length,`${file}: no steps`);
@@ -18,18 +21,21 @@ for (const file of ['snowman','tree']) {
     const step=data.steps[i];
     for (const key of ['id','title','task','code','ghost','learn']) assert.ok(typeof step[key]==='string'&&step[key].trim(),`${file}/${step.id}: missing ${key}`);
     assert.ok(Array.isArray(step.concepts),`${file}/${step.id}: concepts must be a list`);
+    assert.equal(typeof step.explainOpen,'boolean',`${file}/${step.id}: explainOpen must be boolean`);
+    const knownConcepts=new Set(['angle','arguments','call','colour','comment','condition','done','dot','fill','function','import','list','loop','method','number','pen','position','range','screen','speed','variable','while']);
+    for(const concept of step.concepts)assert.ok(knownConcepts.has(concept),`${file}/${step.id}: unknown concept ${concept}`);
     assert.ok(Array.isArray(step.hints)&&step.hints.length>=1&&step.hints.length<=3,`${file}/${step.id}: expected 1–3 hints`);
     assert.ok(!ids.has(step.id),`${file}: duplicate step ${step.id}`);ids.add(step.id);
     assert.ok(step.mode==='append'||step.mode===undefined,`${file}/${step.id}: not append-only`);
     assert.ok(step.code.split('\n').some((_,n,all)=>all.slice(n,n+step.ghost.split('\n').length).join('\n')===step.ghost),`${file}/${step.id}: ghost is not contiguous in code`);
     if(i){const previous=data.steps[i-1].code.replace(/\n*(?:# Keep the window open when done drawing\n)?turtle\.done\(\)\s*$/,'').trimEnd();assert.ok(step.code.trimStart().startsWith(previous),`${file}/${step.id}: code is not cumulative`);}
     for(const code of [step.code,step.ghost]) {
+      assert.ok(code.split('\n').every(line=>!/[ \t]+$/.test(line)),`${file}/${step.id}: trailing whitespace in code`);
       const missing=globalThis.TurtleExplain.missing(code);
       assert.deepEqual(missing,[],`${file}/${step.id}: unexplained lines: ${JSON.stringify(missing)}`);
     }
     if(step.image)assert.ok(fs.existsSync(path.join(root,'static',step.image)),`${file}/${step.id}: missing image ${step.image}`);
   }
-  const canonical=file==='tree'?'christmas-tree.py':'snowman.py';
   assert.equal(data.steps.at(-1).code.trimEnd(),fs.readFileSync(path.join(root,'code',canonical),'utf8').trimEnd(),`${file}: final step differs from canonical solution`);
   const checkFile=file==='tree'?'tree-checks.js':'snowman-checks.js';
   vm.runInThisContext(fs.readFileSync(path.join(root,'static/turtle/js/tutorials',checkFile),'utf8'),{filename:checkFile});

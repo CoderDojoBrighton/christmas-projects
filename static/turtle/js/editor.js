@@ -2,7 +2,11 @@
   'use strict';
   function create({ container, value = '', onChange = () => {}, onRun = () => {}, onStop = () => {}, lineNumbers = true } = {}) {
     if (!container) throw new Error('TurtleEditor requires a container');
-    if (!globalThis.CodeMirror) throw new Error('CodeMirror did not load');
+    if (!globalThis.CodeMirror) {
+      const area=document.createElement('textarea'); area.className='ts-editor-fallback'; area.setAttribute('aria-label','Python code editor'); area.spellcheck=false; area.value=value; container.replaceChildren(area);
+      const notify=()=>onChange(area.value,{}); area.addEventListener('input',notify); area.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();onRun()}if(e.key==='Escape')onStop()});
+      return {getValue:()=>area.value,setValue(code){area.value=String(code||'')},focus:()=>area.focus(),refresh(){},clearMarkers(){},markLine(){},insertAboveDone(code){area.value=`${area.value.trimEnd()}\n\n${code}`;notify()},replaceAll(code){area.value=String(code||'');notify()},setReadOnly(v){area.readOnly=!!v},setOption(name,v){if(name==='readOnly')area.readOnly=!!v},getCursor:()=>({line:0,ch:0}),lineCount:()=>area.value.split('\n').length};
+    }
     const cm = CodeMirror(container, { value, mode: 'python', lineNumbers, lineWrapping: true, indentUnit: 4, tabSize: 4, indentWithTabs: false, electricChars: true,
       extraKeys: { 'Ctrl-Enter': onRun, 'Cmd-Enter': onRun, Esc: onStop } });
     cm.on('change', (_cm, change) => { if (change.origin !== 'setValue') onChange(cm.getValue(), change); });

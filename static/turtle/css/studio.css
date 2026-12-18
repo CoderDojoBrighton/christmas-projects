@@ -2,3 +2,6 @@
 @media(min-width:901px){.turtle-studio .ts-body{grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"code draw" "msgs steps"}.turtle-studio .ts-pane-draw{height:100%;min-height:0}.turtle-studio .ts-canvas-wrap{min-height:0}.turtle-studio .ts-pane-steps{max-height:260px;overflow:auto}.turtle-studio .ts-pane-steps .ts-step-panel{max-height:none}}
 
 .turtle-studio.ts-focus-flash { outline: 4px solid #ffbf47; outline-offset: 4px; transition: outline-color 1s ease; }
+.turtle-studio .ts-editor-fallback{width:100%;height:100%;resize:vertical;background:var(--ts-panel);color:var(--ts-text);border:1px solid var(--ts-border);font:13px/1.5 ui-monospace,monospace;padding:10px;}
+@media(max-width:600px){.turtle-studio .ts-titlebar{flex-wrap:wrap}.turtle-studio .ts-titlebar-actions{margin-left:0;flex-wrap:wrap}.turtle-studio .ts-speed input{width:72px}.turtle-studio .ts-step-dot{width:40px;height:40px}.turtle-studio .ts-run{min-height:44px}}
+@media print{.turtle-studio{display:none!important}}

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node run-tutorials.mjs"
+    "test": "node run-tutorials.mjs && node check-data.mjs && node check-helpers.mjs"
   },
   "dependencies": {
     "pyodide": "0.26.4"
