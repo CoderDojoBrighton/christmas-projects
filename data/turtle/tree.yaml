@@ -14,6 +14,11 @@ prelude: |-
   t = turtle.Pen()
 steps:
   - id: top
+    shadow: |
+      # Top tree section
+      t.penup()
+      t.setposition(-60, 100)
+      t.pendown()
     title: Draw the top of the tree
     guide:
       - text: "`penup()` lifts the pen for travel without a mark."
@@ -89,6 +94,13 @@ steps:
     explainOpen: true
     image: christmas-tree/top.png
   - id: middle
+    shadow: |
+      # Middle tree section
+      t.penup()
+      t.setx(-35)
+      t.pendown()
+      t.begin_fill()
+      t.forward(100)
     title: Draw the middle of the tree
     guide:
       - text: "`setx(x)` changes only the `left(degrees)`/`right(degrees)` position. Move to x = -35 for the next section."
@@ -161,6 +173,13 @@ steps:
     explainOpen: false
     image: christmas-tree/middle.png
   - id: bottom
+    shadow: |
+      # Bottom section
+      t.penup()
+      t.setposition(-45, 24)
+      t.pendown()
+      t.begin_fill()
+      t.forward(130)
     title: Draw the bottom of the tree
     guide:
       - text: "`setposition(x, y)` moves to the bottom section start at (-45, 24). Lift the pen first to avoid a stray line."

@@ -22,7 +22,8 @@ function readProjectCode(relPath) {
     assert.equal(bgOps[0].color, '#87ceeb');
 
     const titleOps = res.ops.filter((op) => op.op === 'title');
-    assert.equal(titleOps.length, 0, 'snowman prelude no longer sets a window title');
+    assert.equal(titleOps.length, 1, 'snowman sets its window title');
+    assert.equal(titleOps[0].text, 'Snowman!');
 
     const polys = res.ops.filter((op) => op.op === 'poly');
     assert.ok(polys.some((op) => op.fill === '#ffffff' && op.circleRadius === 150));

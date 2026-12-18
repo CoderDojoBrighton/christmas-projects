@@ -11,7 +11,7 @@
 {{- $basePath := strings.TrimRight "/" $baseURL.Path -}}
 {{- $shim := readFile "static/turtle/py/turtle.py" -}}
 {{- $data = merge $data (dict "baseUrl" (printf "%s/" $basePath) "turtlePy" $shim) -}}
-<link rel="stylesheet" href="{{ "turtle/css/studio.css" | relURL }}">
+<link rel="stylesheet" href="{{ "turtle/css/studio.css" | relURL }}?v={{ now.Unix }}">
 <link rel="stylesheet" href="{{ "turtle/css/prose.css" | relURL }}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.min.css">
@@ -23,13 +23,13 @@
 <script defer src="{{ "turtle/js/explain.js" | relURL }}"></script>
 <script defer src="{{ "turtle/js/tutorials/snowman-checks.js" | relURL }}"></script>
 <script defer src="{{ "turtle/js/tutorials/tree-checks.js" | relURL }}"></script>
-<script defer src="{{ "turtle/js/editor.js" | relURL }}"></script>
+<script defer src="{{ "turtle/js/editor.js" | relURL }}?v={{ now.Unix }}"></script>
 <script defer src="{{ "turtle/js/console.js" | relURL }}"></script>
-<script defer src="{{ "turtle/js/ghost.js" | relURL }}"></script>
+<script defer src="{{ "turtle/js/ghost.js" | relURL }}?v={{ now.Unix }}"></script>
 <script defer src="{{ "turtle/js/renderer.js" | relURL }}"></script>
 <script defer src="{{ "turtle/js/worker.js" | relURL }}"></script>
 <script defer src="{{ "turtle/js/runner.js" | relURL }}"></script>
-<script defer src="{{ "turtle/js/studio.js" | relURL }}"></script>
+<script defer src="{{ "turtle/js/studio.js" | relURL }}?v={{ now.Unix }}"></script>
 <section class="turtle-studio" id="turtle-studio" data-project="{{ $project }}" aria-label="Python Turtle editor">
   <div class="ts-shell">
     <div class="ts-titlebar">

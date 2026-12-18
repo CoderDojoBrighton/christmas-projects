@@ -40,11 +40,91 @@
         });
 
         cm.on('change', (_cm, change) => {
+            renderGhost();
             if (change && change.origin === 'setValue') return;
             onChange(cm.getValue(), change);
         });
 
         const markers = [];
+        let ghostWidget = null;
+        let ghostText = '';
+        let ghostStarter = '';
+
+        function renderGhost() {
+            if (ghostWidget) {
+                ghostWidget.clear();
+                ghostWidget = null;
+            }
+            if (!ghostText) return;
+            const code = cm.getValue();
+            const leadingNewlines = (code.match(/^\n*/) || [''])[0].length;
+            const withoutLeadingBlankLines = code.slice(leadingNewlines);
+            if (!withoutLeadingBlankLines.startsWith(ghostStarter)) return;
+            let tail = withoutLeadingBlankLines.slice(ghostStarter.length);
+            if (tail.startsWith('\n')) tail = tail.slice(1);
+            const expected = ghostText.split('\n');
+            const typedLines = tail.split('\n');
+            const currentIndex = Math.max(0, typedLines.length - 1);
+            const current = typedLines[currentIndex] || '';
+            const currentExpected = expected[currentIndex];
+            if (currentExpected == null) return;
+            const currentRest = currentExpected.startsWith(current) ? currentExpected.slice(current.length) : '';
+            const later = expected.slice(currentIndex + 1);
+            const rest = currentRest + (later.length ? `\n${later.join('\n')}` : '');
+            if (!rest) return;
+            const line = cm.lastLine();
+            const anchor = { line, ch: cm.getLine(line).length };
+            const ghost = document.createElement('pre');
+            ghost.className = 'ts-editor-ghost';
+            ghost.setAttribute('aria-hidden', 'true');
+            const lineHeight = cm.defaultTextHeight();
+            const start = cm.charCoords({ line, ch: 0 }, 'local').left;
+            const at = cm.cursorCoords(anchor, 'local').left;
+            const cursorOffset = Math.max(0, at - start);
+            const spacer = document.createElement('div');
+            spacer.className = 'ts-editor-ghost-spacer';
+            spacer.style.height = `${(rest.split('\n').length + 1) * lineHeight}px`;
+            ghost.style.position = 'absolute';
+            ghost.style.top = `${-lineHeight}px`;
+            ghost.style.left = '0px';
+            const lines = rest.split('\n');
+            const activeLine = document.createElement('span');
+            activeLine.className = 'ts-editor-ghost-current';
+            activeLine.style.marginLeft = `${cursorOffset}px`;
+            activeLine.textContent = lines.shift() || '\u200b';
+            ghost.append(activeLine);
+            lines.forEach((line) => {
+                const continuation = document.createElement('span');
+                continuation.className = 'ts-editor-ghost-line';
+                continuation.textContent = line;
+                ghost.append(continuation);
+            });
+            spacer.append(ghost);
+            ghostWidget = cm.addLineWidget(line, spacer, {
+                coverGutter: false,
+                above: false,
+            });
+        }
+
+        function setGhost(text, starter = '') {
+            ghostText = String(text || '').replace(/\r\n?/g, '\n').replace(/\n+$/, '');
+            ghostStarter = String(starter || '').replace(/\r\n?/g, '\n');
+            const current = cm.getValue();
+            const withoutLeadingBlankLines = current.replace(/^\n+/, '');
+            const cleanStart = withoutLeadingBlankLines.startsWith(ghostStarter)
+                && /^\n*$/.test(withoutLeadingBlankLines.slice(ghostStarter.length));
+            if (ghostText && cleanStart) {
+                if (!current.endsWith('\n')) {
+                    const last = cm.lastLine();
+                    const end = { line: last, ch: cm.getLine(last).length };
+                    cm.replaceRange('\n', end, end, 'setGhost');
+                }
+                cm.setCursor({ line: cm.lastLine(), ch: 0 });
+            }
+            renderGhost();
+        }
+
+        cm.on('cursorActivity', renderGhost);
 
         function clearMarkers() {
             for (const marker of markers) {
@@ -121,6 +201,7 @@
 
         return {
             getValue: () => cm.getValue(),
+            setGhost,
             setValue,
             replaceAll,
             insertAboveDone,

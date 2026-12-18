@@ -18,6 +18,11 @@ prelude: |-
   t = turtle.Pen()
 steps:
   - id: base
+    shadow: |
+      # Draw a circle with a center (x, y), radius and colour
+      def draw_circle(x, y, radius, pen_color, fill_color):
+          t.color(pen_color)
+          t.fillcolor(fill_color)
     title: Draw the base circle
 
       draw_circle(0, -395, 150, "white", "white")
@@ -134,6 +139,9 @@ steps:
     explainOpen: true
     image: snowman/base.png
   - id: body
+    shadow: |
+      # Draw the middle snowball
+      draw_circle(0, -175, 100, "white", "white")
     title: Draw the body and head
     guide:
       - text: "Use the recipe again for the middle `circle(radius)`. Its centre is (0, -140) and its radius is 100."
@@ -199,6 +207,13 @@ steps:
     explainOpen: false
     image: snowman/body-head.png
   - id: face
+    shadow: |
+      # Add two eyes
+      t.penup()
+      t.setposition(-35, 55)
+      t.dot(18, "black")
+      t.setposition(35, 55)
+      t.dot(18, "black")
     title: Add a face and buttons
     guide:
       - text: "The same recipe can draw small circles too. Put the eyes at (-30, 110) and (30, 110), with radius 8."

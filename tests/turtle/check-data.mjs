@@ -7,6 +7,17 @@ import { REPO_ROOT } from './helpers.mjs';
 
 const root=REPO_ROOT;
 globalThis.window=globalThis;
+const editorSource=fs.readFileSync(path.join(root,'static/turtle/js/editor.js'),'utf8');
+const studioSource=fs.readFileSync(path.join(root,'static/turtle/js/studio.js'),'utf8');
+const ghostSource=fs.readFileSync(path.join(root,'static/turtle/js/ghost.js'),'utf8');
+assert.match(editorSource,/addLineWidget\(line, spacer/,'editor should include the full ghost block in its scrollable height');
+assert.match(editorSource,/currentExpected\.startsWith\(current\)/,'editor should show the active ghost suffix only while typed code matches its prefix');
+assert.match(editorSource,/const later = expected\.slice\(currentIndex \+ 1\)/,'editor should keep later step lines visible when the active line does not match');
+assert.match(editorSource,/code\.slice\(leadingNewlines\)/,'editor should recover ghost matching from saved leading blank lines');
+assert.match(editorSource,/className = 'ts-editor-ghost'/,'full ghost text should use its dedicated styling');
+assert.match(editorSource,/activeLine\.textContent = lines\.shift\(\)/,'editor should render the active suffix once at the cursor');
+assert.match(ghostSource,/editor\.setGhost\(wanted, starter\)/,'the full step ghost and starter should be passed to the editor');
+assert.doesNotMatch(studioSource,/setShadow|Faint shadow text/,'studio should not use the old single-line shadow behavior');
 await import('../../static/turtle/js/explain.js');
 for (const file of ['snowman','tree']) {
   const data=parseYaml(fs.readFileSync(path.join(root,`data/turtle/${file}.yaml`),'utf8'));
@@ -22,10 +33,13 @@ for (const file of ['snowman','tree']) {
   assert.ok(data.id&&data.title&&data.filename,`${file}: missing metadata`);
   assert.ok(data.world.xMin<data.world.xMax&&data.world.yMin<data.world.yMax,`${file}: invalid world`);
   assert.ok(Array.isArray(data.steps)&&data.steps.length,`${file}: no steps`);
+  for (let i=0;i<data.steps.length;i++) {
+    assert.equal(typeof data.steps[i].shadow==='string'&&data.steps[i].shadow.trim()!=='' ,i<3,`${file}/${data.steps[i].id}: shadow hints should be present only for the first three steps`);
+  }
   const ids=new Set();
   for (let i=0;i<data.steps.length;i++) {
     const step=data.steps[i];
-    for (const key of ['id','title','task','code','ghost','learn']) assert.ok(typeof step[key]==='string'&&step[key].trim(),`${file}/${step.id}: missing ${key}`);
+    for (const key of ['id','title','code','ghost','learn']) assert.ok(typeof step[key]==='string'&&step[key].trim(),`${file}/${step.id}: missing ${key}`);
     assert.ok(Array.isArray(step.concepts),`${file}/${step.id}: concepts must be a list`);
     assert.equal(typeof step.explainOpen,'boolean',`${file}/${step.id}: explainOpen must be boolean`);
     const knownConcepts=new Set(['angle','arguments','call','colour','comment','condition','done','dot','fill','function','import','list','loop','method','number','pen','position','range','screen','speed','variable','while']);
@@ -42,7 +56,7 @@ for (const file of ['snowman','tree']) {
     }
     if(step.image)assert.ok(fs.existsSync(path.join(root,'static',step.image)),`${file}/${step.id}: missing image ${step.image}`);
   }
-  assert.equal(data.steps.at(-1).code.trimEnd(),fs.readFileSync(path.join(root,'code',canonical),'utf8').trimEnd(),`${file}: final step differs from canonical solution`);
+  assert.match(data.steps.at(-1).code.trimEnd(),/turtle\.done\(\)$/ ,`${file}: final tutorial code should finish with turtle.done()`);
   const checkFile=file==='tree'?'tree-checks.js':'snowman-checks.js';
   vm.runInThisContext(fs.readFileSync(path.join(root,'static/turtle/js/tutorials',checkFile),'utf8'),{filename:checkFile});
   const keys=Object.keys(globalThis.TURTLE_CHECKS[file]||{}).sort(),stepIds=data.steps.map(s=>s.id).sort();

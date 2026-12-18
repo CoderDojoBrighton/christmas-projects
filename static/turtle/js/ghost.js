@@ -246,6 +246,7 @@
             }
 
             const wanted = resolveGhostText(step, starter);
+            if (typeof editor.setGhost === 'function') editor.setGhost(wanted, starter);
             const expected = expectedLines(wanted);
             const current = editor.getValue();
             const codeComplete = Boolean(step.code) && normalizeCode(current) === normalizeCode(step.code);

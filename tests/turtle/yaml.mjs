@@ -28,7 +28,7 @@ export function parseYaml(source) {
 
     if (/^steps:\s*$/.test(line)) { root.steps=[]; currentStep=null; nestedList=null; continue; }
 
-    if (isSeqItem(line)) {
+    if (isSeqItem(line) && line.match(/^ */)[0].length === 2) {
       const trimmed=line.trim();
       const rest=trimmed.slice(2);
       if (isKeyLine(rest)) {
@@ -47,11 +47,26 @@ export function parseYaml(source) {
       continue;
     }
 
+    if (isSeqItem(line) && currentStep && nestedList === 'guide') {
+      const rest=line.trim().slice(2);
+      const item={};
+      const entry=rest.match(/^([^:]+):\s*(.*)$/);
+      if(entry)item[entry[1]]=scalar(entry[2]);
+      currentStep.guide.push(item);
+      continue;
+    }
+    if (isSeqItem(line) && currentStep && ['hints','concepts'].includes(nestedList)) {
+      currentStep[nestedList].push(scalar(line.trim().slice(2)));
+      continue;
+    }
+
     const indent=line.match(/^ */)[0].length;
     const m=line.trim().match(/^([^:]+):(?:\s*(.*))?$/);
     if (!m) continue;
     const key=m[1], value=m[2]??'';
-    const target=indent>=2&&currentStep?currentStep:root;
+    const target=indent>=2&&currentStep
+      ? (nestedList==='guide'&&indent>=8&&currentStep.guide?.length?currentStep.guide.at(-1):currentStep)
+      :root;
 
     if (value.startsWith('|')) {
       // Literal block scalar: consume following lines indented deeper than the key line.
@@ -86,7 +101,7 @@ export function parseYaml(source) {
 
     if (value==='') {
       if (key==='world') { root.world={}; nestedList='world'; }
-      else if ((key==='hints'||key==='concepts') && target===currentStep) { currentStep[key]=[]; nestedList=key; }
+      else if ((key==='hints'||key==='concepts'||key==='guide') && target===currentStep) { currentStep[key]=[]; nestedList=key; }
       else target[key]={};
       continue;
     }
