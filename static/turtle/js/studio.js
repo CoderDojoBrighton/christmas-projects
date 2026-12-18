@@ -23,7 +23,7 @@
     const canvas=q('#ts-canvas'), renderer=globalThis.TurtleRenderer.create(canvas), consoleView=globalThis.TurtleConsole.create({container:q('#ts-console')});
     const editor=globalThis.TurtleEditor.create({container:q('#ts-editor-wrap'),value:editorValue,onRun:()=>uiState==='running'?doStop():doRun(),onStop:()=>handleEscape(),onChange:onEdit});
     const ghost=globalThis.TurtleGhost.create({editor,container:q('#ts-ghost')});
-    let shim=(q('#ts-shim')||document.getElementById('ts-shim'))?.textContent||'';
+    let shim=data.turtlePy||(q('#ts-shim')||document.getElementById('ts-shim'))?.textContent||'';
     const setButton=()=>{const b=q('#ts-run-btn');if(!b)return;const labels={idle:'▶ Run',running:'■ Stop',stopped:'↻ Restart',finished:'↻ Run again'};b.textContent=labels[uiState]||labels.idle;b.dataset.state=uiState;root.setAttribute('aria-busy',String(uiState==='running'))};
     let runner=null;
     const createRunner=()=>{if(runner||!shim)return;runner=globalThis.TurtleRunner.create({turtlePy:shim,awaitDrain:()=>renderer.whenDrained(5000),onState:s=>{uiState=s;setButton();q('#ts-console-state').textContent=s==='running'?'Running…':s==='finished'?'Ready':s==='stopped'?'Stopped':''},onTurtle:(_id,ops)=>renderer.push(ops),onOut:(t,e)=>consoleView.write(t,{err:e}),onDone,onFatal:m=>{consoleView.writeLine(m,'err');uiState='idle';setButton()}})};

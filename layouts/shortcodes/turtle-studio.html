@@ -9,7 +9,8 @@
 {{- if not $data -}}{{ errorf "turtle-studio: unknown project %q" $project }}{{- end -}}
 {{- $baseURL := urls.Parse site.BaseURL -}}
 {{- $basePath := strings.TrimRight "/" $baseURL.Path -}}
-{{- $data = merge $data (dict "baseUrl" (printf "%s/" $basePath)) -}}
+{{- $shim := readFile "static/turtle/py/turtle.py" -}}
+{{- $data = merge $data (dict "baseUrl" (printf "%s/" $basePath) "turtlePy" $shim) -}}
 <link rel="stylesheet" href="{{ "turtle/css/studio.css" | relURL }}">
 <link rel="stylesheet" href="{{ "turtle/css/prose.css" | relURL }}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css">
@@ -62,4 +63,3 @@
   <div class="ts-tour-layer" id="ts-tour-layer" hidden></div>
 </section>
 <script type="application/json" id="ts-data">{{ $data | jsonify | safeJS }}</script>
-<script id="ts-shim" type="text/plain">{{ readFile "static/turtle/py/turtle.py" }}</script>
