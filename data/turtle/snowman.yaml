@@ -19,7 +19,43 @@ prelude: |-
 steps:
   - id: base
     title: Draw the base circle
-    task: Create a function and call it to draw the snowman’s base.
+
+      draw_circle(0, -395, 150, "white", "white")
+    guide:
+      - text: "A function is a little recipe. Start one with def and give it a name: `draw_circle(x, y, radius, pen_color, fill_color)`."
+        example: |-
+          def draw_circle():
+              # drawing steps go here
+              pass
+      - text: "The recipe needs ingredients called parameters: x and y are the centre, radius is the size, and the colour names choose the ink and snow."
+        example: |-
+          def draw_circle(x, y, radius, pen_color, fill_color):
+              pass
+      - text: "`color(name)` chooses the outline colour. `fillcolor(colour)` chooses the colour inside the shape."
+        example: |-
+          t.color(pen_color)
+          t.fillcolor(fill_color)
+      - text: "`penup()` lifts the pen so it can travel without drawing."
+        example: |-
+          t.penup()
+      - text: "`setposition(x, y)`(x, y) moves to a place. The first number moves `left(degrees)` or `right(degrees)`; the second moves up or down."
+        example: |-
+          t.setposition(x, y)
+          t.setposition(0, -395)
+      - text: "`pendown()` puts the pen back on the page so it can draw."
+        example: |-
+          t.pendown()
+      - text: "`begin_fill()` and `end_fill()` mark the start and finish of a shape to colour in."
+        example: |-
+          t.begin_fill()
+          # draw the outline here
+          t.end_fill()
+      - text: "`circle(radius)`(radius) draws a `circle(radius)`. Try a radius of 150 for the big base."
+        example: |-
+          t.circle(150)
+      - text: "Call your recipe with its ingredients to draw the base at (0, -395)."
+        example: |-
+          draw_circle(0, -395, 150, "white", "white")
     mode: append
     code: |-
       import turtle
@@ -99,7 +135,13 @@ steps:
     image: snowman/base.png
   - id: body
     title: Draw the body and head
-    task: Call draw_circle twice more to add the body and head.
+    guide:
+      - text: "Use the recipe again for the middle `circle(radius)`. Its centre is (0, -140) and its radius is 100."
+        example: |-
+          draw_circle(0, -140, 100, "white", "white")
+      - text: "Call it once more for the smaller head at (0, 30), with radius 70."
+        example: |-
+          draw_circle(0, 30, 70, "white", "white")
     mode: append
     code: |-
       import turtle
@@ -158,7 +200,17 @@ steps:
     image: snowman/body-head.png
   - id: face
     title: Add a face and buttons
-    task: Use more circles to add eyes, a smile and buttons.
+    guide:
+      - text: "The same recipe can draw small circles too. Put the eyes at (-30, 110) and (30, 110), with radius 8."
+        example: |-
+          draw_circle(-30, 110, 8, "black", "black")
+          draw_circle(30, 110, 8, "black", "black")
+      - text: "Change the centre to place the smile dots; use radius 2 so they are tiny."
+        example: |-
+          draw_circle(-15, 70, 2, "black", "black")
+      - text: "Put three buttons down the body at (0, -20), (0, -50), and (0, -80)."
+        example: |-
+          draw_circle(0, -20, 8, "black", "black")
     mode: append
     code: |-
       import turtle
@@ -248,7 +300,25 @@ steps:
     image: snowman/face-buttons.png
   - id: nose
     title: Draw the nose
-    task: Draw a small orange triangle for the nose.
+    guide:
+      - text: "Move without drawing using `penup()`, then choose the nose tip at (0, 105) with `setposition(x, y)`."
+        example: |-
+          t.penup()
+          t.setposition(0, 105)
+      - text: "`pendown()` starts drawing. Set `color(name)` and `fillcolor(colour)` to orange."
+        example: |-
+          t.pendown()
+          t.color("orange")
+          t.fillcolor("orange")
+      - text: "`right(degrees)` and `left(degrees)` turn the turtle. `forward(distance)` draws a line in the direction it faces."
+        example: |-
+          t.right(150)
+          t.forward(30)
+          t.left(150)
+          t.forward(30)
+      - text: "`goto(x, y)`(x, y) moves to a point. Return to (0, 105) to close the nose."
+        example: |-
+          t.goto(0, 105)
     mode: append
     code: |-
       import turtle
@@ -348,7 +418,28 @@ steps:
     image: snowman/nose.png
   - id: hat
     title: Add a hat and ribbon
-    task: Draw and fill the hat and its red ribbon.
+    guide:
+      - text: "Lift the pen and move to (0, 150), above the head. Lower the pen when ready to draw."
+        example: |-
+          t.penup()
+          t.setposition(0, 150)
+          t.pendown()
+      - text: "`forward(distance)` draws a straight side. Turn `left(degrees)` 90 degrees to make a corner, then draw the 10-unit brim height."
+        example: |-
+          t.forward(75)
+          t.left(90)
+          t.forward(10)
+      - text: "Use `begin_fill()` before the outline and `end_fill()` after it to colour the hat. Repeat for its crown and ribbon."
+        example: |-
+          t.begin_fill()
+          # draw the hat outline
+          t.end_fill()
+      - text: "Start the ribbon near (1, 165). A 34 by 10 rectangle makes a thin band."
+        example: |-
+          t.setposition(1, 165)
+          t.forward(34)
+          t.left(90)
+          t.forward(10)
     mode: append
     code: |-
       import turtle
@@ -521,7 +612,28 @@ steps:
     image: snowman/hat.png
   - id: arms
     title: Add the arms
-    task: Define and call draw_arm to add both arms.
+
+      draw_arm(70, -40, "chocolate")
+      draw_arm(-70, -40, "chocolate")
+    guide:
+      - text: "A function can take different ingredients each time. Define `draw_arm(x, y, colour)` with a starting x, y and colour."
+        example: |-
+          def draw_arm(x, y, colour):
+              t.color(colour)
+      - text: "Use `penup()` and `setposition(x, y)` to choose where an arm begins, then `pendown()` to draw it."
+        example: |-
+          t.penup()
+          t.setposition(x, y)
+          t.pendown()
+      - text: "Draw a branch with `forward(distance)`, then turn `left(degrees)` or `right(degrees)` to draw another twig."
+        example: |-
+          t.forward(45)
+          t.left(45)
+          t.forward(25)
+      - text: "Call the recipe on both sides of the body. The x value changes the side."
+        example: |-
+          draw_arm(70, -40, "chocolate")
+          draw_arm(-70, -40, "chocolate")
     mode: append
     code: |
       import turtle

@@ -15,7 +15,33 @@ prelude: |-
 steps:
   - id: top
     title: Draw the top of the tree
-    task: Draw and fill the top triangle.
+    guide:
+      - text: "`penup()` lifts the pen for travel without a mark."
+        example: |-
+          t.penup()
+      - text: "`setposition(x, y)`(x, y) moves to a spot: (-60, 100) is near the top of the drawing."
+        example: |-
+          t.setposition(-60, 100)
+      - text: "`pendown()` lowers the pen so the next move draws."
+        example: |-
+          t.pendown()
+      - text: "`fillcolor(colour)` chooses the inside colour of a shape."
+        example: |-
+          t.fillcolor("green")
+      - text: "`begin_fill()` and `end_fill()` tell Python which outline to colour."
+        example: |-
+          t.begin_fill()
+          # outline
+          t.end_fill()
+      - text: "`forward(distance)` draws a straight line. Draw 120 units for the triangle base."
+        example: |-
+          t.forward(120)
+      - text: "`left(degrees)` turns the turtle by degrees. Turn 130, draw 95, turn 100, then draw 95."
+        example: |-
+          t.left(130)
+          t.forward(95)
+          t.left(100)
+          t.forward(95)
     mode: append
     code: |-
       import turtle
@@ -64,7 +90,21 @@ steps:
     image: christmas-tree/top.png
   - id: middle
     title: Draw the middle of the tree
-    task: Add a wider triangle below the top.
+    guide:
+      - text: "`setx(x)` changes only the `left(degrees)`/`right(degrees)` position. Move to x = -35 for the next section."
+        example: |-
+          t.setx(-35)
+      - text: "`fd(distance)` is a short name for `forward(distance)`. Draw the first side, 100 units long."
+        example: |-
+          t.fd(100)
+      - text: "`lt(degrees)` is a short name for `left(degrees)`. Turn 130 degrees, then draw 200 for the wide side."
+        example: |-
+          t.lt(130)
+          t.fd(200)
+      - text: "Turn 130 again and draw 100 to finish the section."
+        example: |-
+          t.lt(130)
+          t.fd(100)
     mode: append
     code: |-
       import turtle
@@ -122,7 +162,18 @@ steps:
     image: christmas-tree/middle.png
   - id: bottom
     title: Draw the bottom of the tree
-    task: Add the widest tree section.
+    guide:
+      - text: "`setposition(x, y)` moves to the bottom section start at (-45, 24). Lift the pen first to avoid a stray line."
+        example: |-
+          t.penup()
+          t.setposition(-45, 24)
+          t.pendown()
+      - text: "Use `left(degrees)` to turn and `forward(distance)` to draw each side: 130, 260, then 130 units."
+        example: |-
+          t.left(100)
+          t.forward(130)
+          t.left(130)
+          t.forward(260)
     mode: append
     code: |-
       import turtle
@@ -194,7 +245,20 @@ steps:
     image: christmas-tree/bottom.png
   - id: trunk
     title: Add the trunk
-    task: Draw a brown trunk under the branches.
+    guide:
+      - text: "Move to (-30, -75), below the tree. `setposition(x, y)` takes an x and y coordinate."
+        example: |-
+          t.penup()
+          t.setposition(-30, -75)
+          t.pendown()
+      - text: "`fillcolor(colour)` changes the inside colour to brown."
+        example: |-
+          t.fillcolor("brown")
+      - text: "Draw the trunk sides with `forward(distance)` and turn `left(degrees)` at each corner."
+        example: |-
+          t.forward(50)
+          t.left(90)
+          t.forward(60)
     mode: append
     code: |-
       import turtle
@@ -281,7 +345,22 @@ steps:
     image: christmas-tree/tree.png
   - id: star
     title: Add the star
-    task: Use a loop to draw the star.
+    guide:
+      - text: "Move to (-30, 190), above the tree, then choose yellow with `fillcolor(colour)`."
+        example: |-
+          t.penup()
+          t.setposition(-30, 190)
+          t.pendown()
+          t.fillcolor("yellow")
+      - text: "A for loop repeats instructions. `range(count)`(5) means five repeats."
+        example: |-
+          for point in range(5):
+              print(point)  # runs five times
+      - text: "Inside the loop, `forward(distance)` draws a point and `left(degrees)` turns toward the next one."
+        example: |-
+          for point in range(5):
+              t.forward(34)
+              t.left(144)
     mode: append
     code: |-
       import turtle
@@ -379,7 +458,21 @@ steps:
     image: christmas-tree/star.png
   - id: baubles
     title: Hang the baubles
-    task: Place colourful dots on the branches.
+    guide:
+      - text: "`dot(size, colour)` draws a filled `circle(radius)` at the turtle’s position. The first number is its size; the second is its colour."
+        example: |-
+          t.dot(12, "red")
+      - text: "Use `setposition(x, y)` to choose where each bauble goes, then `dot(size, colour)` to place it."
+        example: |-
+          t.penup()
+          t.setposition(-30, 70)
+          t.dot(12, "red")
+      - text: "Try other spots on the branches, such as (0, 45) and (30, 70)."
+        example: |-
+          t.setposition(0, 45)
+          t.dot(12, "yellow")
+          t.setposition(30, 70)
+          t.dot(12, "blue")
     mode: append
     code: |-
       import turtle
@@ -531,7 +624,22 @@ steps:
     image: christmas-tree/baubles.png
   - id: lights
     title: Make the lights flash
-    task: Add three lights that cycle through colours.
+    guide:
+      - text: "A list keeps several colours together. Square brackets hold the list items."
+        example: |-
+          colours = ["red", "yellow", "blue"]
+      - text: "while repeats instructions as long as its condition is true. True keeps it going."
+        example: |-
+          while True:
+              print("The lights keep going")
+      - text: "The % operator wraps a number around. With three colours, the answers repeat 0, 1, 2."
+        example: |-
+          i = 4
+          colour = colours[i % len(colours)]
+      - text: "Use `dot(size, colour)` to draw each light, then add 1 to the counter to pick the next colour."
+        example: |-
+          t.dot(12, colours[i % len(colours)])
+          i = i + 1
     mode: append
     code: |
       import turtle
