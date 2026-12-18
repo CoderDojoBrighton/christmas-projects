@@ -2,10 +2,10 @@ id: tree
 title: Python Christmas Tree
 filename: christmas-tree.py
 world:
-  xMin: -450
-  xMax: 450
-  yMin: -600
-  yMax: 300
+  xMin: -190
+  xMax: 190
+  yMin: -180
+  yMax: 280
 intro: Build a python christmas tree with Python turtle.
 prelude: |-
   import turtle
