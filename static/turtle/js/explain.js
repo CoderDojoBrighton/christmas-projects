@@ -19,6 +19,7 @@
   }
   function explain(code) { const definitions=new Map(); const lines=String(code || '').split('\n'); for (const s of lines) { const m=s.trim().match(/^def\s+(\w+)\s*\((.*?)\)/); if (m) definitions.set(m[1],m[2]); } return lines.map((s,i)=>({ lineNo:i+1,line:s,hint:line(s,definitions).hint })); }
   function render(container, code, { open=false }={}) { const details=document.createElement('details'); details.open=!!open; const summary=document.createElement('summary'); summary.textContent='Line by line explanation'; details.append(summary); const table=document.createElement('table'); table.className='ts-explain-table'; const tbody=document.createElement('tbody'); for (const row of explain(code)) { const tr=document.createElement('tr'), codeCell=document.createElement('td'), hintCell=document.createElement('td'); codeCell.textContent=`${row.lineNo}  ${row.line}`; hintCell.textContent=row.hint; tr.append(codeCell,hintCell); tbody.append(tr); } table.append(tbody); details.append(table); container.replaceChildren(details); return details; }
-  const reference=()=>Object.entries(methods).map(([name,what])=>({name,what,example:`t.${name}(...)`}));
-  globalThis.TurtleExplain={ line: s => line(s,new Map()), explain, render, reference };
+  const reference=()=>Object.entries(methods).map(([name,what])=>({name,what,example:`t.${name}(...)` }));
+  const missing=code=>explain(code).filter(row=>!row.hint).map(row=>({lineNo:row.lineNo,line:row.line}));
+  globalThis.TurtleExplain={ line: s => line(s,new Map()), explain, missing, render, reference };
 })();

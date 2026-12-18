@@ -1,3 +1,4 @@
+import './check-data.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -230,17 +231,4 @@ assert abs(turtle.xcor()) < 1e-6
 `);
 
     console.log('PASS shim unit checks');
-}
-
-// 5. Tutorial consistency (Phase 3)
-{
-    const yamlDir = path.join(REPO_ROOT, 'data/turtle');
-    const yamlFiles = fs.existsSync(yamlDir)
-        ? fs.readdirSync(yamlDir).filter((f) => f.endsWith('.yaml') || f.endsWith('.yml'))
-        : [];
-    if (yamlFiles.length === 0) {
-        console.log('SKIP: no data/turtle files yet');
-    } else {
-        console.log(`Found ${yamlFiles.length} data/turtle YAML file(s)`);
-    }
 }

@@ -1,0 +1,807 @@
+id: tree
+title: Python Christmas Tree
+filename: christmas-tree.py
+world:
+  xMin: -450
+  xMax: 450
+  yMin: -600
+  yMax: 300
+intro: Build a python christmas tree with Python turtle.
+steps:
+- id: setup
+  title: Set up the window
+  task: Run the code to open the drawing window.
+  mode: append
+  code: |-
+    import turtle
+
+    # Set up screen
+    width = 500
+    height = 500
+    s = turtle.Screen()
+    s.setup(width, height)
+    s.title("Christmas Tree!")
+
+    # Create turtle
+    t = turtle.Pen()
+    t.speed(2)
+
+
+    turtle.done()
+  ghost: |-
+    import turtle
+
+    # Set up screen
+    width = 500
+    height = 500
+    s = turtle.Screen()
+    s.setup(width, height)
+    s.title("Christmas Tree!")
+
+    # Create turtle
+    t = turtle.Pen()
+    t.speed(2)
+  hints:
+  - Run the starter code.
+  - Find the Screen and Pen setup.
+  learn: |-
+    You added another part to the Christmas tree.
+  concepts:
+  - import
+  - comment
+  - screen
+  - variable
+  - pen
+  - speed
+  - done
+  explainOpen: true
+- id: top
+  title: Draw the top of the tree
+  task: Draw and fill the top triangle.
+  mode: append
+  code: |-
+    import turtle
+
+    # Set up screen
+    width = 500
+    height = 500
+    s = turtle.Screen()
+    s.setup(width, height)
+    s.title("Christmas Tree!")
+
+    # Create turtle
+    t = turtle.Pen()
+    t.speed(2)
+
+    # Top tree section
+    t.up()
+    t.setposition(-60, 100)
+    t.down()
+    t.fillcolor('green')
+    t.begin_fill()
+    t.forward(120)
+    t.left(130)
+    t.forward(95)
+    t.left(100)
+    t.forward(95)
+    t.end_fill()
+
+
+    turtle.done()
+  ghost: |-
+    # Top tree section
+    t.up()
+    t.setposition(-60, 100)
+    t.down()
+    t.fillcolor('green')
+    t.begin_fill()
+    t.forward(120)
+    t.left(130)
+    t.forward(95)
+    t.left(100)
+    t.forward(95)
+    t.end_fill()
+  hints:
+  - Move to the top before drawing.
+  - The turtle traces the triangle edges.
+  learn: |-
+    You added another part to the Christmas tree.
+  concepts:
+  - angle
+  - fill
+  - colour
+  explainOpen: true
+  image: christmas-tree/top.png
+- id: middle
+  title: Draw the middle of the tree
+  task: Add a wider triangle below the top.
+  mode: append
+  code: |-
+    import turtle
+
+    # Set up screen
+    width = 500
+    height = 500
+    s = turtle.Screen()
+    s.setup(width, height)
+    s.title("Christmas Tree!")
+
+    # Create turtle
+    t = turtle.Pen()
+    t.speed(2)
+
+    # Top tree section
+    t.up()
+    t.setposition(-60, 100)
+    t.down()
+    t.fillcolor('green')
+    t.begin_fill()
+    t.forward(120)
+    t.left(130)
+    t.forward(95)
+    t.left(100)
+    t.forward(95)
+    t.end_fill()
+
+    # Middle tree section
+    t.up()
+    t.setx(-35)
+    t.down()
+    t.begin_fill()
+    t.fd(100)
+    t.lt(130)
+    t.fd(200)
+    t.lt(130)
+    t.fd(100)
+    t.end_fill()
+
+
+    turtle.done()
+  ghost: |-
+    # Middle tree section
+    t.up()
+    t.setx(-35)
+    t.down()
+    t.begin_fill()
+    t.fd(100)
+    t.lt(130)
+    t.fd(200)
+    t.lt(130)
+    t.fd(100)
+    t.end_fill()
+  hints:
+  - setx changes only the horizontal position.
+  - Reuse the green fill setting.
+  learn: |-
+    You added another part to the Christmas tree.
+  concepts:
+  - position
+  explainOpen: false
+  image: christmas-tree/middle.png
+- id: bottom
+  title: Draw the bottom of the tree
+  task: Add the widest tree section.
+  mode: append
+  code: |-
+    import turtle
+
+    # Set up screen
+    width = 500
+    height = 500
+    s = turtle.Screen()
+    s.setup(width, height)
+    s.title("Christmas Tree!")
+
+    # Create turtle
+    t = turtle.Pen()
+    t.speed(2)
+
+    # Top tree section
+    t.up()
+    t.setposition(-60, 100)
+    t.down()
+    t.fillcolor('green')
+    t.begin_fill()
+    t.forward(120)
+    t.left(130)
+    t.forward(95)
+    t.left(100)
+    t.forward(95)
+    t.end_fill()
+
+    # Middle tree section
+    t.up()
+    t.setx(-35)
+    t.down()
+    t.begin_fill()
+    t.fd(100)
+    t.lt(130)
+    t.fd(200)
+    t.lt(130)
+    t.fd(100)
+    t.end_fill()
+
+    ## Bottom section
+    t.up()
+    t.setposition(-45,24)
+    t.down()
+    t.begin_fill()
+    t.lt(100)
+    t.fd(130)
+    t.lt(130)
+    t.fd(260)
+    t.lt(130)
+    t.fd(130)
+    t.end_fill()
+
+
+    turtle.done()
+  ghost: |-
+    ## Bottom section
+    t.up()
+    t.setposition(-45,24)
+    t.down()
+    t.begin_fill()
+    t.lt(100)
+    t.fd(130)
+    t.lt(130)
+    t.fd(260)
+    t.lt(130)
+    t.fd(130)
+    t.end_fill()
+  hints:
+  - Move lower before drawing.
+  - The bottom triangle is widest.
+  learn: |-
+    You added another part to the Christmas tree.
+  concepts:
+  - position
+  explainOpen: false
+  image: christmas-tree/bottom.png
+- id: trunk
+  title: Add the trunk
+  task: Draw a brown trunk under the branches.
+  mode: append
+  code: |-
+    import turtle
+
+    # Set up screen
+    width = 500
+    height = 500
+    s = turtle.Screen()
+    s.setup(width, height)
+    s.title("Christmas Tree!")
+
+    # Create turtle
+    t = turtle.Pen()
+    t.speed(2)
+
+    # Top tree section
+    t.up()
+    t.setposition(-60, 100)
+    t.down()
+    t.fillcolor('green')
+    t.begin_fill()
+    t.forward(120)
+    t.left(130)
+    t.forward(95)
+    t.left(100)
+    t.forward(95)
+    t.end_fill()
+
+    # Middle tree section
+    t.up()
+    t.setx(-35)
+    t.down()
+    t.begin_fill()
+    t.fd(100)
+    t.lt(130)
+    t.fd(200)
+    t.lt(130)
+    t.fd(100)
+    t.end_fill()
+
+    ## Bottom section
+    t.up()
+    t.setposition(-45,24)
+    t.down()
+    t.begin_fill()
+    t.lt(100)
+    t.fd(130)
+    t.lt(130)
+    t.fd(260)
+    t.lt(130)
+    t.fd(130)
+    t.end_fill()
+
+    # Trunk
+    t.up()
+    t.setposition(-30,-75)
+    t.down()
+    t.fillcolor('brown')
+    t.begin_fill()
+    t.lt(140)
+    t.fd(50)
+    t.lt(90)
+    t.fd(60)
+    t.lt(90)
+    t.fd(50)
+    t.end_fill()
+
+
+    turtle.done()
+  ghost: |-
+    # Trunk
+    t.up()
+    t.setposition(-30,-75)
+    t.down()
+    t.fillcolor('brown')
+    t.begin_fill()
+    t.lt(140)
+    t.fd(50)
+    t.lt(90)
+    t.fd(60)
+    t.lt(90)
+    t.fd(50)
+    t.end_fill()
+  hints:
+  - Change the fill colour first.
+  - Trace the four sides of the trunk.
+  learn: |-
+    You added another part to the Christmas tree.
+  concepts:
+  - position
+  explainOpen: false
+  image: christmas-tree/tree.png
+- id: star
+  title: Add the star
+  task: Use a loop to draw the star.
+  mode: append
+  code: |-
+    import turtle
+
+    # Set up screen
+    width = 500
+    height = 500
+    s = turtle.Screen()
+    s.setup(width, height)
+    s.title("Christmas Tree!")
+
+    # Create turtle
+    t = turtle.Pen()
+    t.speed(2)
+
+    # Top tree section
+    t.up()
+    t.setposition(-60, 100)
+    t.down()
+    t.fillcolor('green')
+    t.begin_fill()
+    t.forward(120)
+    t.left(130)
+    t.forward(95)
+    t.left(100)
+    t.forward(95)
+    t.end_fill()
+
+    # Middle tree section
+    t.up()
+    t.setx(-35)
+    t.down()
+    t.begin_fill()
+    t.fd(100)
+    t.lt(130)
+    t.fd(200)
+    t.lt(130)
+    t.fd(100)
+    t.end_fill()
+
+    ## Bottom section
+    t.up()
+    t.setposition(-45,24)
+    t.down()
+    t.begin_fill()
+    t.lt(100)
+    t.fd(130)
+    t.lt(130)
+    t.fd(260)
+    t.lt(130)
+    t.fd(130)
+    t.end_fill()
+
+    # Trunk
+    t.up()
+    t.setposition(-30,-75)
+    t.down()
+    t.fillcolor('brown')
+    t.begin_fill()
+    t.lt(140)
+    t.fd(50)
+    t.lt(90)
+    t.fd(60)
+    t.lt(90)
+    t.fd(50)
+    t.end_fill()
+
+    # Star on the top
+    t.up()
+    t.setposition(-30,190)
+    t.fillcolor('yellow')
+    t.begin_fill()
+    t.rt(90)
+    t.down()
+    for i in range(5):
+        t.fd(60)
+        t.rt(144)
+    t.end_fill()
+
+
+    turtle.done()
+  ghost: |-
+    # Star on the top
+    t.up()
+    t.setposition(-30,190)
+    t.fillcolor('yellow')
+    t.begin_fill()
+    t.rt(90)
+    t.down()
+    for i in range(5):
+        t.fd(60)
+        t.rt(144)
+    t.end_fill()
+  hints:
+  - Look at how many times the loop repeats.
+  - Each turn changes the star’s direction.
+  learn: |-
+    You added another part to the Christmas tree.
+  concepts:
+  - loop
+  - range
+  explainOpen: true
+  image: christmas-tree/star.png
+- id: baubles
+  title: Hang the baubles
+  task: Place colourful dots on the branches.
+  mode: append
+  code: |-
+    import turtle
+
+    # Set up screen
+    width = 500
+    height = 500
+    s = turtle.Screen()
+    s.setup(width, height)
+    s.title("Christmas Tree!")
+
+    # Create turtle
+    t = turtle.Pen()
+    t.speed(2)
+
+    # Top tree section
+    t.up()
+    t.setposition(-60, 100)
+    t.down()
+    t.fillcolor('green')
+    t.begin_fill()
+    t.forward(120)
+    t.left(130)
+    t.forward(95)
+    t.left(100)
+    t.forward(95)
+    t.end_fill()
+
+    # Middle tree section
+    t.up()
+    t.setx(-35)
+    t.down()
+    t.begin_fill()
+    t.fd(100)
+    t.lt(130)
+    t.fd(200)
+    t.lt(130)
+    t.fd(100)
+    t.end_fill()
+
+    ## Bottom section
+    t.up()
+    t.setposition(-45,24)
+    t.down()
+    t.begin_fill()
+    t.lt(100)
+    t.fd(130)
+    t.lt(130)
+    t.fd(260)
+    t.lt(130)
+    t.fd(130)
+    t.end_fill()
+
+    # Trunk
+    t.up()
+    t.setposition(-30,-75)
+    t.down()
+    t.fillcolor('brown')
+    t.begin_fill()
+    t.lt(140)
+    t.fd(50)
+    t.lt(90)
+    t.fd(60)
+    t.lt(90)
+    t.fd(50)
+    t.end_fill()
+
+    # Star on the top
+    t.up()
+    t.setposition(-30,190)
+    t.fillcolor('yellow')
+    t.begin_fill()
+    t.rt(90)
+    t.down()
+    for i in range(5):
+        t.fd(60)
+        t.rt(144)
+    t.end_fill()
+
+    # Baubles
+    t.up()
+    t.setposition(-55, 100)
+    t.down()
+    t.dot(20, 'blue')
+
+    t.up()
+    t.setposition(55, 100)
+    t.down()
+    t.dot(20, 'purple')
+
+    t.up()
+    t.setposition(-90, 20)
+    t.down()
+    t.dot(20, 'red')
+
+    t.up()
+    t.setposition(90, 20)
+    t.down()
+    t.dot(20, 'yellow')
+
+    t.up()
+    t.setposition(125, -80)
+    t.down()
+    t.dot(20, 'pink')
+
+    t.up()
+    t.setposition(-125, -80)
+    t.down()
+    t.dot(20, 'orange')
+
+    t.hideturtle()
+
+
+    turtle.done()
+  ghost: |-
+    # Baubles
+    t.up()
+    t.setposition(-55, 100)
+    t.down()
+    t.dot(20, 'blue')
+
+    t.up()
+    t.setposition(55, 100)
+    t.down()
+    t.dot(20, 'purple')
+
+    t.up()
+    t.setposition(-90, 20)
+    t.down()
+    t.dot(20, 'red')
+
+    t.up()
+    t.setposition(90, 20)
+    t.down()
+    t.dot(20, 'yellow')
+
+    t.up()
+    t.setposition(125, -80)
+    t.down()
+    t.dot(20, 'pink')
+
+    t.up()
+    t.setposition(-125, -80)
+    t.down()
+    t.dot(20, 'orange')
+
+    t.hideturtle()
+  hints:
+  - Move the turtle to each coordinate.
+  - dot draws a filled circle.
+  learn: |-
+    You added another part to the Christmas tree.
+  concepts:
+  - dot
+  - position
+  explainOpen: true
+  image: christmas-tree/baubles.png
+- id: lights
+  title: Make the lights flash
+  task: Add three lights that cycle through colours.
+  mode: append
+  code: |
+    import turtle
+
+    # Set up screen
+    width = 500
+    height = 500
+    s = turtle.Screen()
+    s.setup(width, height)
+    s.title("Christmas Tree!")
+
+    # Create turtle
+    t = turtle.Pen()
+    t.speed(2)
+
+    # Top tree section
+    t.up()
+    t.setposition(-60, 100)
+    t.down()
+    t.fillcolor('green')
+    t.begin_fill()
+    t.forward(120)
+    t.left(130)
+    t.forward(95)
+    t.left(100)
+    t.forward(95)
+    t.end_fill()
+
+    # Middle tree section
+    t.up()
+    t.setx(-35)
+    t.down()
+    t.begin_fill()
+    t.fd(100)
+    t.lt(130)
+    t.fd(200)
+    t.lt(130)
+    t.fd(100)
+    t.end_fill()
+
+    ## Bottom section
+    t.up()
+    t.setposition(-45,24)
+    t.down()
+    t.begin_fill()
+    t.lt(100)
+    t.fd(130)
+    t.lt(130)
+    t.fd(260)
+    t.lt(130)
+    t.fd(130)
+    t.end_fill()
+
+    # Trunk
+    t.up()
+    t.setposition(-30,-75)
+    t.down()
+    t.fillcolor('brown')
+    t.begin_fill()
+    t.lt(140)
+    t.fd(50)
+    t.lt(90)
+    t.fd(60)
+    t.lt(90)
+    t.fd(50)
+    t.end_fill()
+
+    # Star on the top
+    t.up()
+    t.setposition(-30,190)
+    t.fillcolor('yellow')
+    t.begin_fill()
+    t.rt(90)
+    t.down()
+    for i in range(5):
+        t.fd(60)
+        t.rt(144)
+    t.end_fill()
+
+    # Baubles
+    t.up()
+    t.setposition(-55, 100)
+    t.down()
+    t.dot(20, 'blue')
+
+    t.up()
+    t.setposition(55, 100)
+    t.down()
+    t.dot(20, 'purple')
+
+    t.up()
+    t.setposition(-90, 20)
+    t.down()
+    t.dot(20, 'red')
+
+    t.up()
+    t.setposition(90, 20)
+    t.down()
+    t.dot(20, 'yellow')
+
+    t.up()
+    t.setposition(125, -80)
+    t.down()
+    t.dot(20, 'pink')
+
+    t.up()
+    t.setposition(-125, -80)
+    t.down()
+    t.dot(20, 'orange')
+
+    t.hideturtle()
+
+    # Flashing  Lights
+    light1 = turtle.Pen()
+    light2 = turtle.Pen()
+    light3 = turtle.Pen()
+
+    light1.up()
+    light1.setposition(0,-20)
+    light1.down()
+    light1.hideturtle()
+
+    light2.up()
+    light2.setposition(0,60)
+    light2.down()
+    light2.hideturtle()
+
+    light3.up()
+    light3.setposition(0,130)
+    light3.down()
+    light3.hideturtle()
+
+    # Flashing light
+    colors = ['red','yellow','blue']
+    counter = 0
+    while True:
+        light1.dot(20, colors[counter % 3])
+        light2.dot(20, colors[(counter + 1) % 3])
+        light3.dot(20, colors[(counter + 2) % 3])
+        counter = counter + 1
+
+    turtle.done()
+  ghost: |-
+    # Flashing  Lights
+    light1 = turtle.Pen()
+    light2 = turtle.Pen()
+    light3 = turtle.Pen()
+
+    light1.up()
+    light1.setposition(0,-20)
+    light1.down()
+    light1.hideturtle()
+
+    light2.up()
+    light2.setposition(0,60)
+    light2.down()
+    light2.hideturtle()
+
+    light3.up()
+    light3.setposition(0,130)
+    light3.down()
+    light3.hideturtle()
+
+    # Flashing light
+    colors = ['red','yellow','blue']
+    counter = 0
+    while True:
+        light1.dot(20, colors[counter % 3])
+        light2.dot(20, colors[(counter + 1) % 3])
+        light3.dot(20, colors[(counter + 2) % 3])
+        counter = counter + 1
+  hints:
+  - A list stores the light colours.
+  - The remainder operator cycles through the list.
+  learn: |-
+    You added another part to the Christmas tree.
+  concepts:
+  - while
+  - loop
+  - list
+  - condition
+  explainOpen: true
+  image: christmas-tree/lights.png

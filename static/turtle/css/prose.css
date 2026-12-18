@@ -1,0 +1,5 @@
+.ts-prose-step { margin: 1.25rem 0; border: 1px solid rgba(0,0,0,.12); border-radius: 10px; overflow: hidden; }
+.ts-prose-step-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .5rem .9rem; background: rgba(0,0,0,.04); font-weight: 600; }
+.ts-prose-step pre { margin: 0; padding: .9rem 1rem; overflow-x: auto; }
+.ts-prose-try { cursor: pointer; font: inherit; padding: .35rem .7rem; border-radius: 6px; border: 1px solid #1f6feb; background: #1f6feb; color: #fff; }
+.ts-prose-try:focus-visible { outline: 3px solid #ffbf47; outline-offset: 2px; }
