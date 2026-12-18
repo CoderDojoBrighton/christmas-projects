@@ -21,27 +21,27 @@ steps:
       t.pendown()
     title: Draw the top of the tree
     guide:
-      - text: "`penup()` lifts the pen for travel without a mark."
+      - text: "Lift the pen with `penup()` so you can move without drawing a line."
         example: |-
           t.penup()
-      - text: "`setposition(x, y)`(x, y) moves to a spot: (-60, 100) is near the top of the drawing."
+      - text: "Move to a spot with `setposition(x, y)`. The first number moves left or right; the second moves down or up. Start near the top at (-60, 100)."
         example: |-
           t.setposition(-60, 100)
-      - text: "`pendown()` lowers the pen so the next move draws."
+      - text: "Put the pen down with `pendown()` when you are ready to draw."
         example: |-
           t.pendown()
-      - text: "`fillcolor(colour)` chooses the inside colour of a shape."
+      - text: "Choose the shape's inside colour with `fillcolor()`. The colour name goes in quotes, like `\"green\"`."
         example: |-
           t.fillcolor("green")
-      - text: "`begin_fill()` and `end_fill()` tell Python which outline to colour."
+      - text: "Use `begin_fill()` before tracing the outline and `end_fill()` after. Python fills the closed shape in between."
         example: |-
           t.begin_fill()
           # outline
           t.end_fill()
-      - text: "`forward(distance)` draws a straight line. Draw 120 units for the triangle base."
+      - text: "`forward(distance)` moves the turtle forward and draws a line. Draw 120 steps for the bottom edge."
         example: |-
           t.forward(120)
-      - text: "`left(degrees)` turns the turtle by degrees. Turn 130, draw 95, turn 100, then draw 95."
+      - text: "`left(degrees)` turns the turtle. Turn 130 degrees, draw 95 steps, turn 100 degrees, then draw 95 more to finish the triangle."
         example: |-
           t.left(130)
           t.forward(95)
@@ -55,9 +55,9 @@ steps:
       t = turtle.Pen()
 
       # Top tree section
-      t.up()
+      t.penup()
       t.setposition(-60, 100)
-      t.down()
+      t.pendown()
       t.fillcolor('green')
       t.begin_fill()
       t.forward(120)
@@ -71,9 +71,9 @@ steps:
       turtle.done()
     ghost: |-
       # Top tree section
-      t.up()
+      t.penup()
       t.setposition(-60, 100)
-      t.down()
+      t.pendown()
       t.fillcolor('green')
       t.begin_fill()
       t.forward(120)
@@ -103,20 +103,20 @@ steps:
       t.forward(100)
     title: Draw the middle of the tree
     guide:
-      - text: "`setx(x)` changes only the `left(degrees)`/`right(degrees)` position. Move to x = -35 for the next section."
+      - text: "`setx(x)` changes only the turtle's left-right position. Move to x = -35 to line up the middle section; its up-down position stays the same."
         example: |-
           t.setx(-35)
-      - text: "`fd(distance)` is a short name for `forward(distance)`. Draw the first side, 100 units long."
+      - text: "`forward(distance)` draws a line in the direction the turtle faces. Draw the first side, 100 steps long."
         example: |-
-          t.fd(100)
-      - text: "`lt(degrees)` is a short name for `left(degrees)`. Turn 130 degrees, then draw 200 for the wide side."
+          t.forward(100)
+      - text: "`left(degrees)` turns the turtle left. Turn 130 degrees, then draw 200 steps for the wide side."
         example: |-
-          t.lt(130)
-          t.fd(200)
-      - text: "Turn 130 again and draw 100 to finish the section."
+          t.left(130)
+          t.forward(200)
+      - text: "Turn 130 degrees again and draw 100 steps to close the triangle."
         example: |-
-          t.lt(130)
-          t.fd(100)
+          t.left(130)
+          t.forward(100)
     mode: append
     code: |-
       import turtle
@@ -125,9 +125,9 @@ steps:
       t = turtle.Pen()
 
       # Top tree section
-      t.up()
+      t.penup()
       t.setposition(-60, 100)
-      t.down()
+      t.pendown()
       t.fillcolor('green')
       t.begin_fill()
       t.forward(120)
@@ -138,30 +138,30 @@ steps:
       t.end_fill()
 
       # Middle tree section
-      t.up()
+      t.penup()
       t.setx(-35)
-      t.down()
+      t.pendown()
       t.begin_fill()
-      t.fd(100)
-      t.lt(130)
-      t.fd(200)
-      t.lt(130)
-      t.fd(100)
+      t.forward(100)
+      t.left(130)
+      t.forward(200)
+      t.left(130)
+      t.forward(100)
       t.end_fill()
 
 
       turtle.done()
     ghost: |-
       # Middle tree section
-      t.up()
+      t.penup()
       t.setx(-35)
-      t.down()
+      t.pendown()
       t.begin_fill()
-      t.fd(100)
-      t.lt(130)
-      t.fd(200)
-      t.lt(130)
-      t.fd(100)
+      t.forward(100)
+      t.left(130)
+      t.forward(200)
+      t.left(130)
+      t.forward(100)
       t.end_fill()
     hints:
     - setx changes only the horizontal position.
@@ -182,12 +182,12 @@ steps:
       t.forward(130)
     title: Draw the bottom of the tree
     guide:
-      - text: "`setposition(x, y)` moves to the bottom section start at (-45, 24). Lift the pen first to avoid a stray line."
+      - text: "Lift the pen, then use `setposition(x, y)` to move to (-45, 24). The x number moves sideways; y moves up or down. Put the pen down again to draw."
         example: |-
           t.penup()
           t.setposition(-45, 24)
           t.pendown()
-      - text: "Use `left(degrees)` to turn and `forward(distance)` to draw each side: 130, 260, then 130 units."
+      - text: "Make the bottom section wider: turn and draw the sides. The distances are 130, 260, and 130 steps."
         example: |-
           t.left(100)
           t.forward(130)
@@ -201,9 +201,9 @@ steps:
       t = turtle.Pen()
 
       # Top tree section
-      t.up()
+      t.penup()
       t.setposition(-60, 100)
-      t.down()
+      t.pendown()
       t.fillcolor('green')
       t.begin_fill()
       t.forward(120)
@@ -214,44 +214,44 @@ steps:
       t.end_fill()
 
       # Middle tree section
-      t.up()
+      t.penup()
       t.setx(-35)
-      t.down()
+      t.pendown()
       t.begin_fill()
-      t.fd(100)
-      t.lt(130)
-      t.fd(200)
-      t.lt(130)
-      t.fd(100)
+      t.forward(100)
+      t.left(130)
+      t.forward(200)
+      t.left(130)
+      t.forward(100)
       t.end_fill()
 
       ## Bottom section
-      t.up()
+      t.penup()
       t.setposition(-45,24)
-      t.down()
+      t.pendown()
       t.begin_fill()
-      t.lt(100)
-      t.fd(130)
-      t.lt(130)
-      t.fd(260)
-      t.lt(130)
-      t.fd(130)
+      t.left(100)
+      t.forward(130)
+      t.left(130)
+      t.forward(260)
+      t.left(130)
+      t.forward(130)
       t.end_fill()
 
 
       turtle.done()
     ghost: |-
       ## Bottom section
-      t.up()
+      t.penup()
       t.setposition(-45,24)
-      t.down()
+      t.pendown()
       t.begin_fill()
-      t.lt(100)
-      t.fd(130)
-      t.lt(130)
-      t.fd(260)
-      t.lt(130)
-      t.fd(130)
+      t.left(100)
+      t.forward(130)
+      t.left(130)
+      t.forward(260)
+      t.left(130)
+      t.forward(130)
       t.end_fill()
     hints:
     - Move lower before drawing.
@@ -265,15 +265,15 @@ steps:
   - id: trunk
     title: Add the trunk
     guide:
-      - text: "Move to (-30, -75), below the tree. `setposition(x, y)` takes an x and y coordinate."
+      - text: "Lift the pen and move below the tree to (-30, -75). In `setposition(x, y)`, x moves sideways and y moves up or down. Put the pen down again."
         example: |-
           t.penup()
           t.setposition(-30, -75)
           t.pendown()
-      - text: "`fillcolor(colour)` changes the inside colour to brown."
+      - text: "Set the fill colour to brown. Put the colour name in quotes: `fillcolor(\"brown\")`."
         example: |-
           t.fillcolor("brown")
-      - text: "Draw the trunk sides with `forward(distance)` and turn `left(degrees)` at each corner."
+      - text: "Draw a rectangle for the trunk. `forward()` draws a side; `left(90)` turns a right angle at a corner."
         example: |-
           t.forward(50)
           t.left(90)
@@ -286,9 +286,9 @@ steps:
       t = turtle.Pen()
 
       # Top tree section
-      t.up()
+      t.penup()
       t.setposition(-60, 100)
-      t.down()
+      t.pendown()
       t.fillcolor('green')
       t.begin_fill()
       t.forward(120)
@@ -299,59 +299,59 @@ steps:
       t.end_fill()
 
       # Middle tree section
-      t.up()
+      t.penup()
       t.setx(-35)
-      t.down()
+      t.pendown()
       t.begin_fill()
-      t.fd(100)
-      t.lt(130)
-      t.fd(200)
-      t.lt(130)
-      t.fd(100)
+      t.forward(100)
+      t.left(130)
+      t.forward(200)
+      t.left(130)
+      t.forward(100)
       t.end_fill()
 
       ## Bottom section
-      t.up()
+      t.penup()
       t.setposition(-45,24)
-      t.down()
+      t.pendown()
       t.begin_fill()
-      t.lt(100)
-      t.fd(130)
-      t.lt(130)
-      t.fd(260)
-      t.lt(130)
-      t.fd(130)
+      t.left(100)
+      t.forward(130)
+      t.left(130)
+      t.forward(260)
+      t.left(130)
+      t.forward(130)
       t.end_fill()
 
       # Trunk
-      t.up()
+      t.penup()
       t.setposition(-30,-75)
-      t.down()
+      t.pendown()
       t.fillcolor('brown')
       t.begin_fill()
-      t.lt(140)
-      t.fd(50)
-      t.lt(90)
-      t.fd(60)
-      t.lt(90)
-      t.fd(50)
+      t.left(140)
+      t.forward(50)
+      t.left(90)
+      t.forward(60)
+      t.left(90)
+      t.forward(50)
       t.end_fill()
 
 
       turtle.done()
     ghost: |-
       # Trunk
-      t.up()
+      t.penup()
       t.setposition(-30,-75)
-      t.down()
+      t.pendown()
       t.fillcolor('brown')
       t.begin_fill()
-      t.lt(140)
-      t.fd(50)
-      t.lt(90)
-      t.fd(60)
-      t.lt(90)
-      t.fd(50)
+      t.left(140)
+      t.forward(50)
+      t.left(90)
+      t.forward(60)
+      t.left(90)
+      t.forward(50)
       t.end_fill()
     hints:
     - Change the fill colour first.
@@ -365,19 +365,19 @@ steps:
   - id: star
     title: Add the star
     guide:
-      - text: "Move to (-30, 190), above the tree, then choose yellow with `fillcolor(colour)`."
+      - text: "Lift the pen and move above the tree to (-30, 190). Choose yellow with `fillcolor(\"yellow\")`, then start filling."
         example: |-
           t.penup()
           t.setposition(-30, 190)
           t.pendown()
           t.fillcolor("yellow")
-      - text: "A for loop repeats instructions. `range(count)`(5) means five repeats."
+      - text: "A `for` loop repeats indented instructions. `range(5)` means do them five times; the name `i` counts each turn through the loop."
         example: |-
-          for point in range(5):
+          for i in range(5):
               print(point)  # runs five times
-      - text: "Inside the loop, `forward(distance)` draws a point and `left(degrees)` turns toward the next one."
+      - text: "Inside the loop, draw a line, then turn 144 degrees. Repeating those two instructions makes the five points of the star. The indented lines belong to the loop."
         example: |-
-          for point in range(5):
+          for i in range(5):
               t.forward(34)
               t.left(144)
     mode: append
@@ -388,9 +388,9 @@ steps:
       t = turtle.Pen()
 
       # Top tree section
-      t.up()
+      t.penup()
       t.setposition(-60, 100)
-      t.down()
+      t.pendown()
       t.fillcolor('green')
       t.begin_fill()
       t.forward(120)
@@ -401,69 +401,69 @@ steps:
       t.end_fill()
 
       # Middle tree section
-      t.up()
+      t.penup()
       t.setx(-35)
-      t.down()
+      t.pendown()
       t.begin_fill()
-      t.fd(100)
-      t.lt(130)
-      t.fd(200)
-      t.lt(130)
-      t.fd(100)
+      t.forward(100)
+      t.left(130)
+      t.forward(200)
+      t.left(130)
+      t.forward(100)
       t.end_fill()
 
       ## Bottom section
-      t.up()
+      t.penup()
       t.setposition(-45,24)
-      t.down()
+      t.pendown()
       t.begin_fill()
-      t.lt(100)
-      t.fd(130)
-      t.lt(130)
-      t.fd(260)
-      t.lt(130)
-      t.fd(130)
+      t.left(100)
+      t.forward(130)
+      t.left(130)
+      t.forward(260)
+      t.left(130)
+      t.forward(130)
       t.end_fill()
 
       # Trunk
-      t.up()
+      t.penup()
       t.setposition(-30,-75)
-      t.down()
+      t.pendown()
       t.fillcolor('brown')
       t.begin_fill()
-      t.lt(140)
-      t.fd(50)
-      t.lt(90)
-      t.fd(60)
-      t.lt(90)
-      t.fd(50)
+      t.left(140)
+      t.forward(50)
+      t.left(90)
+      t.forward(60)
+      t.left(90)
+      t.forward(50)
       t.end_fill()
 
       # Star on the top
-      t.up()
+      t.penup()
       t.setposition(-30,190)
       t.fillcolor('yellow')
       t.begin_fill()
-      t.rt(90)
-      t.down()
+      t.right(90)
+      t.pendown()
       for i in range(5):
-          t.fd(60)
-          t.rt(144)
+          t.forward(60)
+          t.right(144)
       t.end_fill()
 
 
       turtle.done()
     ghost: |-
       # Star on the top
-      t.up()
+      t.penup()
       t.setposition(-30,190)
       t.fillcolor('yellow')
       t.begin_fill()
-      t.rt(90)
-      t.down()
+      t.right(90)
+      t.pendown()
       for i in range(5):
-          t.fd(60)
-          t.rt(144)
+          t.forward(60)
+          t.right(144)
       t.end_fill()
     hints:
     - Look at how many times the loop repeats.
@@ -478,15 +478,15 @@ steps:
   - id: baubles
     title: Hang the baubles
     guide:
-      - text: "`dot(size, colour)` draws a filled `circle(radius)` at the turtle’s position. The first number is its size; the second is its colour."
+      - text: "`dot(size, colour)` draws a filled circle where the turtle is. The first value sets its size; the second is the colour in quotes."
         example: |-
           t.dot(12, "red")
-      - text: "Use `setposition(x, y)` to choose where each bauble goes, then `dot(size, colour)` to place it."
+      - text: "Lift the pen and use `setposition(x, y)` to choose a spot. Then use `dot(size, colour)` to put a bauble there."
         example: |-
           t.penup()
           t.setposition(-30, 70)
           t.dot(12, "red")
-      - text: "Try other spots on the branches, such as (0, 45) and (30, 70)."
+      - text: "Add more baubles by choosing new coordinates, such as (0, 45) and (30, 70). Try changing their colours too."
         example: |-
           t.setposition(0, 45)
           t.dot(12, "yellow")
@@ -500,9 +500,9 @@ steps:
       t = turtle.Pen()
 
       # Top tree section
-      t.up()
+      t.penup()
       t.setposition(-60, 100)
-      t.down()
+      t.pendown()
       t.fillcolor('green')
       t.begin_fill()
       t.forward(120)
@@ -513,85 +513,85 @@ steps:
       t.end_fill()
 
       # Middle tree section
-      t.up()
+      t.penup()
       t.setx(-35)
-      t.down()
+      t.pendown()
       t.begin_fill()
-      t.fd(100)
-      t.lt(130)
-      t.fd(200)
-      t.lt(130)
-      t.fd(100)
+      t.forward(100)
+      t.left(130)
+      t.forward(200)
+      t.left(130)
+      t.forward(100)
       t.end_fill()
 
       ## Bottom section
-      t.up()
+      t.penup()
       t.setposition(-45,24)
-      t.down()
+      t.pendown()
       t.begin_fill()
-      t.lt(100)
-      t.fd(130)
-      t.lt(130)
-      t.fd(260)
-      t.lt(130)
-      t.fd(130)
+      t.left(100)
+      t.forward(130)
+      t.left(130)
+      t.forward(260)
+      t.left(130)
+      t.forward(130)
       t.end_fill()
 
       # Trunk
-      t.up()
+      t.penup()
       t.setposition(-30,-75)
-      t.down()
+      t.pendown()
       t.fillcolor('brown')
       t.begin_fill()
-      t.lt(140)
-      t.fd(50)
-      t.lt(90)
-      t.fd(60)
-      t.lt(90)
-      t.fd(50)
+      t.left(140)
+      t.forward(50)
+      t.left(90)
+      t.forward(60)
+      t.left(90)
+      t.forward(50)
       t.end_fill()
 
       # Star on the top
-      t.up()
+      t.penup()
       t.setposition(-30,190)
       t.fillcolor('yellow')
       t.begin_fill()
-      t.rt(90)
-      t.down()
+      t.right(90)
+      t.pendown()
       for i in range(5):
-          t.fd(60)
-          t.rt(144)
+          t.forward(60)
+          t.right(144)
       t.end_fill()
 
       # Baubles
-      t.up()
+      t.penup()
       t.setposition(-55, 100)
-      t.down()
+      t.pendown()
       t.dot(20, 'blue')
 
-      t.up()
+      t.penup()
       t.setposition(55, 100)
-      t.down()
+      t.pendown()
       t.dot(20, 'purple')
 
-      t.up()
+      t.penup()
       t.setposition(-90, 20)
-      t.down()
+      t.pendown()
       t.dot(20, 'red')
 
-      t.up()
+      t.penup()
       t.setposition(90, 20)
-      t.down()
+      t.pendown()
       t.dot(20, 'yellow')
 
-      t.up()
+      t.penup()
       t.setposition(125, -80)
-      t.down()
+      t.pendown()
       t.dot(20, 'pink')
 
-      t.up()
+      t.penup()
       t.setposition(-125, -80)
-      t.down()
+      t.pendown()
       t.dot(20, 'orange')
 
       t.hideturtle()
@@ -600,34 +600,34 @@ steps:
       turtle.done()
     ghost: |-
       # Baubles
-      t.up()
+      t.penup()
       t.setposition(-55, 100)
-      t.down()
+      t.pendown()
       t.dot(20, 'blue')
 
-      t.up()
+      t.penup()
       t.setposition(55, 100)
-      t.down()
+      t.pendown()
       t.dot(20, 'purple')
 
-      t.up()
+      t.penup()
       t.setposition(-90, 20)
-      t.down()
+      t.pendown()
       t.dot(20, 'red')
 
-      t.up()
+      t.penup()
       t.setposition(90, 20)
-      t.down()
+      t.pendown()
       t.dot(20, 'yellow')
 
-      t.up()
+      t.penup()
       t.setposition(125, -80)
-      t.down()
+      t.pendown()
       t.dot(20, 'pink')
 
-      t.up()
+      t.penup()
       t.setposition(-125, -80)
-      t.down()
+      t.pendown()
       t.dot(20, 'orange')
 
       t.hideturtle()
@@ -644,18 +644,18 @@ steps:
   - id: lights
     title: Make the lights flash
     guide:
-      - text: "A list keeps several colours together. Square brackets hold the list items."
+      - text: "A list stores several things in order. Put its items between square brackets, with commas between them."
         example: |-
           colours = ["red", "yellow", "blue"]
-      - text: "while repeats instructions as long as its condition is true. True keeps it going."
+      - text: "A `while` loop repeats while its condition is true. `True` is always true, so this loop keeps running."
         example: |-
           while True:
               print("The lights keep going")
-      - text: "The % operator wraps a number around. With three colours, the answers repeat 0, 1, 2."
+      - text: "`%` gives the remainder after dividing. Here it keeps the colour position cycling through 0, 1, 2, then back to 0. `len(colours)` counts how many colours are in the list."
         example: |-
           i = 4
           colour = colours[i % len(colours)]
-      - text: "Use `dot(size, colour)` to draw each light, then add 1 to the counter to pick the next colour."
+      - text: "Draw each light using the colour at that list position. Then add 1 to `counter` so the next loop uses the next colours. A counter is a number that keeps track of how many times something has happened."
         example: |-
           t.dot(12, colours[i % len(colours)])
           i = i + 1
@@ -667,9 +667,9 @@ steps:
       t = turtle.Pen()
 
       # Top tree section
-      t.up()
+      t.penup()
       t.setposition(-60, 100)
-      t.down()
+      t.pendown()
       t.fillcolor('green')
       t.begin_fill()
       t.forward(120)
@@ -680,85 +680,85 @@ steps:
       t.end_fill()
 
       # Middle tree section
-      t.up()
+      t.penup()
       t.setx(-35)
-      t.down()
+      t.pendown()
       t.begin_fill()
-      t.fd(100)
-      t.lt(130)
-      t.fd(200)
-      t.lt(130)
-      t.fd(100)
+      t.forward(100)
+      t.left(130)
+      t.forward(200)
+      t.left(130)
+      t.forward(100)
       t.end_fill()
 
       ## Bottom section
-      t.up()
+      t.penup()
       t.setposition(-45,24)
-      t.down()
+      t.pendown()
       t.begin_fill()
-      t.lt(100)
-      t.fd(130)
-      t.lt(130)
-      t.fd(260)
-      t.lt(130)
-      t.fd(130)
+      t.left(100)
+      t.forward(130)
+      t.left(130)
+      t.forward(260)
+      t.left(130)
+      t.forward(130)
       t.end_fill()
 
       # Trunk
-      t.up()
+      t.penup()
       t.setposition(-30,-75)
-      t.down()
+      t.pendown()
       t.fillcolor('brown')
       t.begin_fill()
-      t.lt(140)
-      t.fd(50)
-      t.lt(90)
-      t.fd(60)
-      t.lt(90)
-      t.fd(50)
+      t.left(140)
+      t.forward(50)
+      t.left(90)
+      t.forward(60)
+      t.left(90)
+      t.forward(50)
       t.end_fill()
 
       # Star on the top
-      t.up()
+      t.penup()
       t.setposition(-30,190)
       t.fillcolor('yellow')
       t.begin_fill()
-      t.rt(90)
-      t.down()
+      t.right(90)
+      t.pendown()
       for i in range(5):
-          t.fd(60)
-          t.rt(144)
+          t.forward(60)
+          t.right(144)
       t.end_fill()
 
       # Baubles
-      t.up()
+      t.penup()
       t.setposition(-55, 100)
-      t.down()
+      t.pendown()
       t.dot(20, 'blue')
 
-      t.up()
+      t.penup()
       t.setposition(55, 100)
-      t.down()
+      t.pendown()
       t.dot(20, 'purple')
 
-      t.up()
+      t.penup()
       t.setposition(-90, 20)
-      t.down()
+      t.pendown()
       t.dot(20, 'red')
 
-      t.up()
+      t.penup()
       t.setposition(90, 20)
-      t.down()
+      t.pendown()
       t.dot(20, 'yellow')
 
-      t.up()
+      t.penup()
       t.setposition(125, -80)
-      t.down()
+      t.pendown()
       t.dot(20, 'pink')
 
-      t.up()
+      t.penup()
       t.setposition(-125, -80)
-      t.down()
+      t.pendown()
       t.dot(20, 'orange')
 
       t.hideturtle()
@@ -768,19 +768,19 @@ steps:
       light2 = turtle.Pen()
       light3 = turtle.Pen()
 
-      light1.up()
+      light1.penup()
       light1.setposition(0,-20)
-      light1.down()
+      light1.pendown()
       light1.hideturtle()
 
-      light2.up()
+      light2.penup()
       light2.setposition(0,60)
-      light2.down()
+      light2.pendown()
       light2.hideturtle()
 
-      light3.up()
+      light3.penup()
       light3.setposition(0,130)
-      light3.down()
+      light3.pendown()
       light3.hideturtle()
 
       # Flashing light
@@ -799,19 +799,19 @@ steps:
       light2 = turtle.Pen()
       light3 = turtle.Pen()
 
-      light1.up()
+      light1.penup()
       light1.setposition(0,-20)
-      light1.down()
+      light1.pendown()
       light1.hideturtle()
 
-      light2.up()
+      light2.penup()
       light2.setposition(0,60)
-      light2.down()
+      light2.pendown()
       light2.hideturtle()
 
-      light3.up()
+      light3.penup()
       light3.setposition(0,130)
-      light3.down()
+      light3.pendown()
       light3.hideturtle()
 
       # Flashing light
