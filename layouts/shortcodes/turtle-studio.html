@@ -48,7 +48,7 @@
     </div>
     <div class="ts-body">
       <div class="ts-pane ts-pane-code" id="ts-pane-code" role="tabpanel" aria-labelledby="ts-tab-code">
-        <div class="ts-pane-head"><span class="ts-filename" id="ts-filename">{{ $data.filename }}</span><span class="ts-keys">Ctrl+Enter to run</span><button type="button" class="ts-btn ts-run" id="ts-run-btn" data-state="idle">▶ Run</button></div>
+        <div class="ts-pane-head"><span class="ts-filename" id="ts-filename">{{ $data.filename }}</span><span class="ts-keys">Ctrl+Enter to run</span><div class="ts-code-actions"><button type="button" class="ts-btn ts-reset" id="ts-reset-btn" title="Reset your code to the start of this step">↺ Reset</button><button type="button" class="ts-btn ts-reset" id="ts-reset-all-btn" title="Reset all progress for this tutorial">↺ Reset all</button><button type="button" class="ts-btn ts-run" id="ts-run-btn" data-state="idle">▶ Run</button></div></div>
         <div class="ts-editor-wrap" id="ts-editor-wrap"></div>
       </div>
       <div class="ts-pane ts-pane-draw" id="ts-pane-draw" role="tabpanel" aria-labelledby="ts-tab-draw">
