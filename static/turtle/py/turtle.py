@@ -32,17 +32,19 @@ _ts_flushed = 0
 _ts_stop_reason = None
 _default_turtle = None
 _screen = None
+_ts_cursor_hidden = False
 
 
 def _ts_reset():
     """Reset all module-level run state for a fresh execution."""
-    global _ts_ops, _ts_start, _ts_flushed, _ts_stop_reason, _default_turtle, _screen
+    global _ts_ops, _ts_start, _ts_flushed, _ts_stop_reason, _default_turtle, _screen, _ts_cursor_hidden
     _ts_ops = []
     _ts_start = None
     _ts_flushed = 0
     _ts_stop_reason = None
     _default_turtle = None
     _screen = None
+    _ts_cursor_hidden = False
 
 
 def _ts_check():
@@ -139,7 +141,8 @@ class Turtle:
         if self._s.filling:
             return
         _ts_emit({'op': 'cursor', 'x': self._s.x, 'y': self._s.y,
-                  'heading': self._s.heading, 'visible': self._s.visible})
+                  'heading': self._s.heading,
+                  'visible': self._s.visible and not _ts_cursor_hidden})
 
     def _move_to(self, nx, ny):
         ox, oy = self._s.x, self._s.y
@@ -325,14 +328,18 @@ class Turtle:
 
     def hideturtle(self):
         _ts_check()
+        global _ts_cursor_hidden
         self._s.visible = False
+        _ts_cursor_hidden = True
         self._emit_cursor()
 
     ht = hideturtle
 
     def showturtle(self):
         _ts_check()
+        global _ts_cursor_hidden
         self._s.visible = True
+        _ts_cursor_hidden = False
         self._emit_cursor()
 
     st = showturtle

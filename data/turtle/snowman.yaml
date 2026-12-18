@@ -649,6 +649,9 @@ steps:
         example: |-
           draw_arm(70, -40, "chocolate")
           draw_arm(-70, -40, "chocolate")
+      - text: "After drawing both arms, call `t.hideturtle()` once to hide the turtle cursor."
+        example: |-
+          t.hideturtle()
     mode: append
     code: |
       import turtle
@@ -788,6 +791,8 @@ steps:
       # Left arm
       draw_arm(-70, -40, "chocolate")
 
+      t.hideturtle()
+
       # Keep the window open when done drawing
       turtle.done()
     ghost: |-
@@ -815,6 +820,8 @@ steps:
       draw_arm(70, -40, "chocolate")
       # Left arm
       draw_arm(-70, -40, "chocolate")
+
+      t.hideturtle()
     hints:
     - Use the same function for both sides.
     - The x coordinate places each arm.

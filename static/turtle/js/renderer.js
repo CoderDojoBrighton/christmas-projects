@@ -203,11 +203,16 @@
         }
 
         function redraw() {
+            // Replaying recorded drawing operations updates the cursor as a
+            // side effect. Keep the live cursor state so pen moves and hide()
+            // aren't reverted to the position from an earlier line segment.
+            const liveCursor = cursor ? { ...cursor } : null;
             currentBg = resetBg;
             fillBackground(resetBg);
             for (let i = 0; i < drawnOps.length; i++) {
                 applyOp(drawnOps[i], false);
             }
+            cursor = liveCursor;
             drawCursor();
         }
 

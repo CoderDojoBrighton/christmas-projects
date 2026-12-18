@@ -47,7 +47,8 @@ for (const file of ['snowman','tree']) {
     assert.ok(Array.isArray(step.hints)&&step.hints.length>=1&&step.hints.length<=3,`${file}/${step.id}: expected 1–3 hints`);
     assert.ok(!ids.has(step.id),`${file}: duplicate step ${step.id}`);ids.add(step.id);
     assert.ok(step.mode==='append'||step.mode===undefined,`${file}/${step.id}: not append-only`);
-    assert.ok(step.code.split('\n').some((_,n,all)=>all.slice(n,n+step.ghost.split('\n').length).join('\n')===step.ghost),`${file}/${step.id}: ghost is not contiguous in code`);
+    const ghostLines=step.ghost.trimEnd().split('\n');
+    assert.ok(step.code.split('\n').some((_,n,all)=>all.slice(n,n+ghostLines.length).join('\n')===ghostLines.join('\n')),`${file}/${step.id}: ghost is not contiguous in code`);
     if(i){const previous=data.steps[i-1].code.replace(/\n*(?:# Keep the window open when done drawing\n)?turtle\.done\(\)\s*$/,'').trimEnd();assert.ok(step.code.trimStart().startsWith(previous),`${file}/${step.id}: code is not cumulative`);}
     for(const code of [step.code,step.ghost]) {
       assert.ok(code.split('\n').every(line=>!/[ \t]+$/.test(line)),`${file}/${step.id}: trailing whitespace in code`);
