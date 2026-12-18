@@ -2,6 +2,9 @@
 @media(min-width:901px){.turtle-studio .ts-body{grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"code draw" "msgs steps"}.turtle-studio .ts-pane-draw{height:100%;min-height:0}.turtle-studio .ts-canvas-wrap{min-height:0}.turtle-studio .ts-pane-steps{max-height:260px;overflow:auto}.turtle-studio .ts-pane-steps .ts-step-panel{max-height:none}}
 .turtle-studio .ts-step-title{display:block;margin:10px 0 4px;font-size:16px;line-height:1.3}
 .turtle-studio .ts-task-feedback{display:flex;align-items:center;gap:8px;padding:8px;background:var(--ts-panel-2);border-radius:7px;margin:6px 0;color:var(--ts-warn)}.turtle-studio .ts-task-feedback[hidden]{display:none}.turtle-studio .ts-task-feedback span{flex:1}.turtle-studio .ts-task-feedback-close{flex:none;border:0;background:transparent;color:inherit;font:inherit;font-size:20px;line-height:1;cursor:pointer;padding:2px 6px}
+.turtle-studio .ts-tour-layer{display:block;overflow:auto;background:#020617cc}
+.turtle-studio .ts-tour-card{position:fixed;z-index:1004;margin:0}
+.turtle-studio .ts-tour-target{position:relative!important;z-index:1003!important;outline:3px solid var(--ts-accent)!important;outline-offset:4px;border-radius:8px;box-shadow:0 0 0 6px #67e8f966;}
 
 .turtle-studio.ts-focus-flash { outline: 4px solid #ffbf47; outline-offset: 4px; transition: outline-color 1s ease; }
 .turtle-studio .ts-editor-fallback{width:100%;height:100%;resize:vertical;background:var(--ts-panel);color:var(--ts-text);border:1px solid var(--ts-border);font:13px/1.5 ui-monospace,monospace;padding:10px;}
